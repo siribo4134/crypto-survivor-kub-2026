@@ -4,6 +4,7 @@ import {
   JsonRpcProvider,
   ZeroAddress,
   formatEther,
+  parseEther,
   getAddress,
   hexlify,
   isAddress,
@@ -221,6 +222,9 @@ async function prepare(s: number, d: number[]) {
       p.estimateGas({ from: player, to: address, data }),
       p.send("eth_gasPrice", []),
     ]);
+    const limit = import.meta.env.VITE_MAX_SCORE_GAS_KUB;
+    if (limit && (gas * 120n / 100n) * BigInt(price) > parseEther(limit))
+      throw Error("The estimated score fee exceeds the remaining gas budget.");
     return { gas: (gas * 120n) / 100n, price: BigInt(price), data, player };
   });
 }

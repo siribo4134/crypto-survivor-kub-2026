@@ -2,7 +2,7 @@
 const http = require("node:http");
 const fs = require("node:fs");
 const path = require("node:path");
-const { Interface, isAddress, formatEther } = require("ethers");
+const { Interface, isAddress, formatEther, parseEther } = require("ethers");
 const network = process.argv[2];
 if (!["testnet", "mainnet"].includes(network))
   throw Error("Choose testnet or mainnet explicitly.");
@@ -175,6 +175,12 @@ const server = http.createServer(async (req, res) => {
       { ...tx, gasPrice: price },
     ]);
     const gas = (BigInt(estimate) * 120n) / 100n;
+    if (chain === 96 && mode === "deploy") {
+      // Reserve the locally measured first-score gas plus the same review buffer.
+      const scoreReserve = 121853n * 120n / 100n * BigInt(price);
+      if (gas * BigInt(price) + scoreReserve > parseEther("0.1"))
+        throw Error("Deployment and score estimate exceed the 0.1 KUB total budget. Stop for review.");
+    }
     return json(200, {
       ...tx,
       type: "0x0",
