@@ -19,3 +19,7 @@ For the pitch, show one market decision, its portfolio consequence and the verif
 Codex compared the existing implementation with the official Builder Hub and KUB Wallet kits. The wallet discovery window, session restoration and RPC backoff were refined. The offline cache now includes the HTML and icon in its version hash. Vercel configuration, a loopback wallet review tool, read-only RPC checks and showcase images were prepared.
 
 Local contract, mobile browser, smart-account and deployment-review fixture tests passed. Read-only queries returned chain IDs 96 and 25925 and 30 gwei at the time of the check. The local Istanbul estimates and their limitations are recorded in the deployment runbook. Public deployment and wallet transactions remain pending approval.
+
+## Phase 3B
+
+Codex added direct MetaMask extension discovery and a wallet picker when both KUB Wallet and MetaMask announce themselves. The wallet fixture covers both providers and the selection path. The Mainnet deployment and source verification evidence are recorded in `MAINNET_VERIFICATION.md`.

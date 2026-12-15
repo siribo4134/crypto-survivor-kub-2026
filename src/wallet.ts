@@ -81,12 +81,34 @@ async function discover() {
   window.dispatchEvent(new Event("eip6963:requestProvider"));
   await pause(1000);
   window.removeEventListener("eip6963:announceProvider", on);
-  return (
-    list.find((x) => x.info.rdns === "com.kubwallet")?.provider ??
-    (!import.meta.env.VITE_WALLETCONNECT_PROJECT_ID
-      ? list[0]?.provider
-      : undefined)
-  );
+  const kub = list.find((x) => x.info.rdns === "com.kubwallet")?.provider;
+  const metamask = list.find((x) => x.info.rdns === "io.metamask")?.provider;
+  if (kub && metamask && kub !== metamask) {
+    return new Promise<Eip>((resolve, reject) => {
+      const picker = document.createElement("dialog");
+      const title = document.createElement("h2");
+      title.textContent = "Choose a wallet";
+      picker.append(title);
+      for (const [label, provider] of [["KUB Wallet", kub], ["MetaMask", metamask]] as const) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = label;
+        button.addEventListener("click", () => {
+          picker.close();
+          picker.remove();
+          resolve(provider);
+        });
+        picker.append(button);
+      }
+      picker.addEventListener("cancel", () => {
+        picker.remove();
+        reject(Error("Wallet selection cancelled."));
+      });
+      document.body.append(picker);
+      picker.showModal();
+    });
+  }
+  return kub ?? metamask ?? (!import.meta.env.VITE_WALLETCONNECT_PROJECT_ID ? list[0]?.provider : undefined);
 }
 function clear() {
   for (const event of ["accountsChanged", "chainChanged", "disconnect"])

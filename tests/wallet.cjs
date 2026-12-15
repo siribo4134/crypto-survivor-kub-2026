@@ -92,18 +92,18 @@ async function main() {
         await wallet.forward(tx.to, tx.data, { gasPrice: tx.gasPrice, type: 0 })
       ).hash;
     });
-    await page.addInitScript(() =>
+    await page.addInitScript((rdns) =>
       window.addEventListener("eip6963:requestProvider", () =>
-        window.dispatchEvent(
+        (rdns === "both" ? ["com.kubwallet", "io.metamask"] : [rdns]).forEach((rdns) => window.dispatchEvent(
           new CustomEvent("eip6963:announceProvider", {
             detail: {
-              info: { rdns: "com.kubwallet" },
+              info: { rdns },
               provider: { request: (args) => window.localWallet(args) },
             },
           }),
-        ),
+        )),
       ),
-    );
+      process.env.TEST_WALLET_RDNS || "com.kubwallet");
     await ctx.route("**/*", async (route) => {
       const req = route.request();
       if (req.url().startsWith(base)) return route.continue();
@@ -137,6 +137,8 @@ async function main() {
     await page.goto(base);
     for (let i = 0; i < 10; i++) await click("a3");
     await click("submit");
+    if (process.env.TEST_WALLET_RDNS === "both")
+      await page.getByRole("button", { name: "MetaMask" }).click();
     await click("confirm");
     await page.locator("#errmsg").waitFor();
     await click("close");
