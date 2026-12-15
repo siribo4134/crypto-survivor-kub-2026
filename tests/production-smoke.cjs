@@ -105,9 +105,8 @@ async function main() {
     await page.goto(origin + "/?mode=ranked");
     for (let i = 0; i < 10; i++) await page.locator('[data-id="a3"]').click();
     assert.equal(await page.locator(".balance").innerText(), "$1,104.59");
-    await page.locator('[data-id="wallet"]').click();
-    await page.getByRole("heading", { name: "Wallet security notice" }).waitFor();
-    await page.locator('[data-id="close"]').click();
+    assert.match(await page.locator('[data-id="wallet"]').innerText(), /Connect Wallet/);
+    assert.match(await page.locator('[data-id="submit"]').innerText(), /Verify score on KUB/);
     await context.setOffline(true);
     await page.goto(origin); await click("start"); await gate("news").waitFor(); await click("enter");
     await context.setOffline(false);

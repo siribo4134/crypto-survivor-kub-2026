@@ -253,8 +253,9 @@ async function prepare(s: number, d: number[]) {
       p.estimateGas({ from: player, to: address, data }),
       p.send("eth_gasPrice", []),
     ]);
-    const limit = import.meta.env.VITE_MAX_SCORE_GAS_KUB;
-    if (limit && ((gas * 120n) / 100n) * BigInt(price) > parseEther(limit))
+    const limit = import.meta.env.VITE_MAX_SCORE_GAS_KUB || "0.08273638";
+    const maxFee = ((gas * 120n) / 100n) * BigInt(price);
+    if (maxFee > parseEther(limit) || maxFee > parseEther("0.08273638"))
       throw Error("The estimated score fee exceeds the remaining gas budget.");
     return { gas: (gas * 120n) / 100n, price: BigInt(price), data, player };
   });
@@ -263,10 +264,12 @@ export async function quote(s: number, d: number[]) {
   const { gas, price } = await prepare(s, d);
   return formatEther(gas * price);
 }
-export async function submit(runId: string, s: number, d: number[]) {
+export async function submit(runId: string, s: number, d: number[], reviewedFee: string) {
   const prior = pending(runId, s, d);
   if (prior) return confirm(runId, prior, s, d);
   const { gas, price, data, player } = await prepare(s, d);
+  if (!reviewedFee || gas * price > parseEther(reviewedFee))
+    throw Error("The network fee increased. Review the updated estimate before submitting.");
   if (
     !raw ||
     Number(await raw.request({ method: "eth_chainId" })) !== 96 ||

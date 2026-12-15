@@ -61,7 +61,7 @@ async function main() {
   const buildConfig = {
     build: {
       outDir: ".tools/chain-web", emptyOutDir: true,
-      rollupOptions: { input: path.resolve("tests/wallet-fixture.html") },
+      rollupOptions: { input: [path.resolve("index.html"), path.resolve("tests/wallet-fixture.html")] },
     },
     logLevel: "error",
     plugins: isConnect
@@ -220,6 +220,11 @@ async function main() {
       assert.equal(options.metadata.url, base);
       assert.equal(options.showQrModal, true);
     }
+    await click("low-fee");
+    await page.locator("#errmsg").waitFor();
+    assert.match(await page.locator("#errmsg").innerText(), /fee increased/);
+    await click("close");
+    await click("submit");
     await click("confirm");
     await page.locator("#errmsg").waitFor();
     await click("close");
@@ -239,6 +244,25 @@ async function main() {
       .getByRole("heading", { name: "Confirmed leaderboard" })
       .waitFor();
     assert.match(await page.locator("dialog").innerText(), /1,104.59/);
+    await page.evaluate(() => localStorage.setItem("cs-ranked.run", JSON.stringify({
+      scenario: 0, decisions: Array(10).fill(3), runId: "ranked-ui-fixture",
+    })));
+    await page.goto(base + "/?mode=ranked");
+    assert.match(await page.locator('[data-id="wallet"]').innerText(), /Connect Wallet/);
+    await click("submit");
+    if (mode !== "walletconnect") {
+      await page.getByRole("button", {
+        name: mode === "com.kubwallet" ? "KUB Wallet (extension)" :
+          mode === "walletconnect-metamask" ? "WalletConnect (KUB Wallet mobile)" : "MetaMask (extension)",
+        exact: true,
+      }).click();
+    }
+    await page.getByRole("heading", { name: "Verify this run" }).waitFor();
+    assert.equal(sent, 1, "Review must not send a transaction");
+    await click("confirm");
+    await page.getByRole("heading", { name: "Confirmed on KUB" }).waitFor();
+    assert.match(await page.getByRole("link", { name: /Open receipt on KUB Scan/ }).getAttribute("href"), /^https:\/\/www\.kubscan\.com\/tx\/0x[0-9a-f]{64}$/i);
+    assert.equal(sent, 2);
     console.log(
       mode +
         " fixture: settlement, rejection, legacy fees, receipt, refresh recovery and leaderboard passed.",

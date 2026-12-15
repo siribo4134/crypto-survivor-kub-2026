@@ -17,6 +17,7 @@ import {
 } from "./neon-city.ts";
 import { challengeUrl, parseChallenge, resultCard } from "./neon-share.ts";
 import { allocation, mechanics, newsFor, reportFor } from "./neon-learning.ts";
+import type { Proof } from "./wallet.ts";
 
 const app = document.querySelector<HTMLElement>("#app")!;
 const modal = document.querySelector<HTMLDialogElement>("#modal")!;
@@ -82,6 +83,7 @@ let position: CityPosition = { x: 265, y: 207 };
 let scene: CityScene | undefined,
   selected = -1;
 let muted = read("muted") !== false;
+let verifying = false, reviewedFee = "";
 let reduced =
   read("reduced") === null
     ? matchMedia("(prefers-reduced-motion: reduce)").matches
@@ -172,6 +174,13 @@ function dialog(title: string, html: string, gate = "") {
     "</div>" +
     html;
   if (!modal.open) modal.showModal();
+}
+function showVerified(p: Proof) {
+  dialog("Confirmed on KUB", "<p>Score <b>" + money(p.score) + "</b></p><p>Personal best <b>" + money(p.best) + "</b></p><p>" + p.achievement + '</p><a target="_blank" rel="noopener" href="https://www.kubscan.com/tx/' + p.hash + '">Open receipt on KUB Scan ↗</a>');
+}
+function showWalletError(e: unknown) {
+  dialog("KUB connection", '<p id="wallet-error"></p>');
+  modal.querySelector("#wallet-error")!.textContent = e instanceof Error ? e.message.slice(0, 240) : "Connection unavailable.";
 }
 function close() {
   delete modal.dataset.gate;
@@ -610,7 +619,7 @@ function guideMarkup() {
     '<section><p class="neon-kicker">07 / FRIENDS</p><h2>Challenge and share</h2>' +
     "<p>Share a scenario link from the results screen. Friends face the same scenario with their own decisions. Link targets are editable and unverified. Download a PNG card or prepare an X post.</p></section>" +
     '<section><p class="neon-kicker">08 / KUB</p><h2>Local and confirmed scores</h2>' +
-    "<p>Practice and shared scores remain local. The KUB leaderboard displays confirmed personal bests from the existing contract. V2 score submission is paused while the wallet warning remains unresolved.</p></section>" +
+    "<p>Practice and shared scores remain local. The KUB leaderboard displays confirmed personal bests from the existing contract. Legacy runs can be submitted for verification. Cancel if your wallet displays a security warning.</p></section>" +
     '<section><p class="neon-kicker">09 / SIMULATION</p><h2>Play safely</h2>' +
     "<p>All money and trading are simulated. There is no real-money trading, deposit or wagering. A wallet is optional for practice.</p></section></div>"
   );
@@ -912,10 +921,35 @@ async function handle(id: string) {
     return;
   }
   if (id === "verify") {
-    dialog(
-      "KUB Score Verification",
-      "<p>Mainnet submissions are paused while the wallet security warning remains unresolved.</p><p>Your result is a local practice score. No transaction has been requested.</p>",
-    );
+    if (verifying || run.decisions.length !== 10) return;
+    verifying = true;
+    try {
+      const w = await import("./wallet.ts");
+      const runId = "neon-legacy-" + run.scenario + "-" + run.decisions.join("");
+      const prior = w.pending(runId, run.scenario, run.decisions);
+      if (prior) {
+        const proof = await w.confirm(runId, prior, run.scenario, run.decisions);
+        showVerified(proof);
+      } else {
+        await w.connect();
+        reviewedFee = await w.quote(run.scenario, run.decisions);
+        dialog("Verify this run", "<p>One zero-value KUB Mainnet transaction submits your decisions.</p><p>Estimated network fee <b>" + reviewedFee + " KUB</b></p><p>Cancel if your wallet shows a security warning.</p>" + btn("verify-confirm", "Continue to wallet", "bright"));
+      }
+    } catch (e) {
+      showWalletError(e);
+    } finally { verifying = false; }
+    return;
+  }
+  if (id === "verify-confirm") {
+    if (verifying || !reviewedFee || run.decisions.length !== 10) return;
+    verifying = true;
+    try {
+      const w = await import("./wallet.ts");
+      const proof = await w.submit("neon-legacy-" + run.scenario + "-" + run.decisions.join(""), run.scenario, run.decisions, reviewedFee);
+      showVerified(proof);
+    } catch (e) {
+      showWalletError(e);
+    } finally { reviewedFee = ""; verifying = false; }
     return;
   }
   if (id === "share") {

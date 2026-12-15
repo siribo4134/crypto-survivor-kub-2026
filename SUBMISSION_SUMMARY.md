@@ -22,7 +22,8 @@ The game supports touch and keyboard play, offline practice and Classic Mode.
 - **Existing on-chain contract** · The legacy verifier at
   `0x4aC88757c07a4a3c84Bb2b24205a16f358Fcf18F` supports the three original
   scenarios. Its deployment and source verification were recorded previously.
-  The release pauses wallet connections and new score submissions while the
-  reported malicious-site warning remains unresolved. No new transaction was made.
+  Wallet connections and legacy score submissions use the native wallet. The
+  reported warning remains unresolved. Cancel if any wallet shows a warning.
+  A new hosted score transaction requires manual confirmation.
 - **Future work** · Durian Entropy could supply externally verifiable randomness
   in a future approved design. It is not integrated in this release.

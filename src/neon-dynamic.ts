@@ -92,6 +92,8 @@ let guideFrom: Screen = "title",
 let scene: CityScene | undefined,
   position: CityPosition = { x: 265, y: 207 };
 let selected: Action | null = null;
+let walletAccount = "",
+  walletBusy = false;
 let muted = read("muted") !== false;
 let reduced =
   read("reduced") === null
@@ -474,6 +476,7 @@ function nav() {
     button("board", "Leaderboard") +
     button("sound", muted ? "Sound off" : "Sound on") +
     button("motion", reduced ? "Motion reduced" : "Motion on") +
+    button("wallet", walletAccount ? "Disconnect " + walletAccount.slice(0, 6) + "…" + walletAccount.slice(-4) : "Connect Wallet", "bright") +
     "</nav></header>"
   );
 }
@@ -646,7 +649,7 @@ function guide() {
     ],
     [
       "KUB verification",
-      "Random Market results are local and unverified. Ranked uses the original contract-compatible decisions and scoring. Only a confirmed contract receipt can verify a ranked result. Wallet connections and submissions remain paused while the reported security warning is unresolved.",
+      "Random Market results are local and unverified. Ranked uses the original contract-compatible decisions and scoring. Only a confirmed contract receipt can verify a ranked result. Connect a wallet in KUB Ranked to submit a completed run. Cancel if your wallet displays a security warning.",
     ],
     [
       "Simulation only",
@@ -803,6 +806,27 @@ function card() {
     );
 }
 async function handle(id: string) {
+  if (id === "wallet") {
+    if (walletBusy) return;
+    walletBusy = true;
+    try {
+      const w = await import("./wallet.ts");
+      if (walletAccount) {
+        await w.disconnect();
+        walletAccount = "";
+      } else {
+        walletAccount = await w.connect();
+        dialog("Wallet connected", "<p>Connected to KUB Mainnet.</p><p>Use KUB Ranked to submit a completed legacy run. Random Market scores remain local.</p><a class=\"kub-link\" href=\"?mode=ranked\">Open KUB Ranked →</a>");
+      }
+    } catch (e) {
+      dialog("Wallet connection", '<p id="wallet-error"></p>');
+      modal.querySelector("#wallet-error")!.textContent = e instanceof Error ? e.message.slice(0, 240) : "Connection unavailable.";
+    } finally {
+      walletBusy = false;
+      render();
+    }
+    return;
+  }
   if (id === "close") {
     close();
     return;
@@ -1007,6 +1031,10 @@ async function handle(id: string) {
 document.addEventListener("click", (e) => {
   const b = (e.target as HTMLElement).closest<HTMLElement>("[data-kub]");
   if (b) void handle(b.dataset.kub!);
+});
+window.addEventListener("cs-wallet-reset", () => {
+  walletAccount = "";
+  render();
 });
 matchMedia("(max-width: 600px)").addEventListener("change", () => {
   if (!modal.open && screen === "play") render();

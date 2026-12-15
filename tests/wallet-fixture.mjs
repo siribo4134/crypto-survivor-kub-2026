@@ -4,6 +4,7 @@ import * as wallet from "../src/wallet.ts";
 if (location.hostname !== "127.0.0.1") throw Error("Local fixture only");
 const modal = document.querySelector("#modal");
 const decisions = Array(10).fill(3), runId = "local-fixture";
+let reviewedFee = "";
 const button = (id, label) => '<button data-id="' + id + '">' + label + '</button>';
 function show(title, content = "") {
   modal.innerHTML = "<h2>" + title + "</h2>" + content + button("close", "Close");
@@ -21,10 +22,12 @@ async function handle(id) {
         const proof = await wallet.confirm(runId, prior, 0, decisions);
         show("Confirmed on KUB", proof.hash); return;
       }
-      wallet.requireDeployment(); await wallet.connect(); await wallet.quote(0, decisions);
-      show("Verify this run", button("confirm", "Continue to wallet"));
+      wallet.requireDeployment(); await wallet.connect(); reviewedFee = await wallet.quote(0, decisions);
+      show("Verify this run", button("low-fee", "Test stale fee") + button("confirm", "Continue to wallet"));
+    } else if (id === "low-fee") {
+      await wallet.submit(runId, 0, decisions, "0");
     } else if (id === "confirm") {
-      const proof = await wallet.submit(runId, 0, decisions);
+      const proof = await wallet.submit(runId, 0, decisions, reviewedFee);
       show("Confirmed on KUB", proof.hash);
     }
   } catch (e) {

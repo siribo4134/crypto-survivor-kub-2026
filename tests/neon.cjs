@@ -218,9 +218,7 @@ async function main() {
       assert.equal(new URL(url).searchParams.get("target"), "110459");
       assert.equal(new URL(url).searchParams.get("scenario"), "0");
       await click("close");
-      await click("verify");
-      assert.match(await page.locator("#modal").innerText(), /paused/);
-      await click("close");
+      assert.match(await page.locator('[data-neon="verify"]').innerText(), /Verify score on KUB/);
       await page.goto(base + "?challenge=1&scenario=2&target=120000");
       await click("start");
       await enterNews();

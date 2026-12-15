@@ -73,17 +73,8 @@ async function main() {
       assert.equal(await page.locator("dialog li").count(), 11);
       await click("close");
       await ctx.setOffline(false);
-      await click("wallet");
-      await page.getByRole("heading", { name: "Wallet security notice" }).waitFor();
-      await click("close");
-      await click("submit");
-      await page
-        .getByText("Wallet connections and score submissions are paused", {
-          exact: false,
-        })
-        .first()
-        .waitFor();
-      await click("close");
+      assert.match(await page.locator('[data-id="wallet"]').innerText(), /Connect Wallet/);
+      assert.match(await page.locator('[data-id="submit"]').innerText(), /Verify score on KUB/);
       await click("replay");
       assert.equal(await page.locator(".balance").innerText(), "$1,000.00");
       assert.equal(await page.locator(".action").count(), 4);
