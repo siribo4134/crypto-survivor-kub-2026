@@ -103,10 +103,17 @@ async function main() {
     for (let i = 0; i < 10; i++) await page.locator('[data-id="a3"]').click();
     assert.equal(await page.locator(".balance").innerText(), "$1,104.59");
     await page.goto(origin + "/?mode=ranked");
-    for (let i = 0; i < 10; i++) await page.locator('[data-id="a3"]').click();
-    assert.equal(await page.locator(".balance").innerText(), "$1,104.59");
-    assert.match(await page.locator('[data-id="wallet"]').innerText(), /Connect Wallet/);
-    assert.match(await page.locator('[data-id="submit"]').innerText(), /Verify Score on KUB/);
+    const rankedClick = id => page.locator('[data-neon="' + id + '"]').click();
+    await rankedClick("start");
+    if (await gate("tutorial").count()) await rankedClick("lesson-skip");
+    await rankedClick("enter-city");
+    for (let i = 0; i < 10; i++) {
+      await rankedClick("go3"); await rankedClick("decision"); await rankedClick("next-day");
+      if (i < 9) await rankedClick("enter-city");
+    }
+    assert.match(await page.locator(".result-value").innerText(), /1,104.59/);
+    assert.match(await page.locator('[data-neon="wallet"]').innerText(), /Connect Wallet/);
+    assert.match(await page.locator('[data-neon="verify"]').innerText(), /Verify Score on KUB/);
     await context.setOffline(true);
     await page.goto(origin); await click("start"); await gate("news").waitFor(); await click("enter");
     await context.setOffline(false);

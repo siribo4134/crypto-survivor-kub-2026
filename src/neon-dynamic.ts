@@ -473,7 +473,7 @@ function nav() {
   return (
     '<header class="neon-nav"><button class="neon-logo" data-kub="home"><i>✦</i> SURVIVOR <b>/ KUB EDITION</b></button><nav>' +
     button("guide", "Game Guide") +
-    button("board", "Leaderboard") +
+    button("board", "Global Leaderboard", "bright") +
     button("sound", muted ? "Sound off" : "Sound on") +
     button("motion", reduced ? "Motion reduced" : "Motion on") +
     button("wallet", walletAccount ? "Disconnect " + walletAccount.slice(0, 6) + "…" + walletAccount.slice(-4) : "Connect Wallet", "bright") +
@@ -498,6 +498,7 @@ function title() {
       ? button("resume", "Resume run")
       : "") +
     button("guide", "Game Guide") +
+    '<a class="ranked-link" href="?mode=ranked">Ranked Arcade →</a>' +
     "</div>" +
     (challenge
       ? '<p class="challenge-note">Target ' +
@@ -519,7 +520,7 @@ function title() {
       : "") +
     '</div></section><section class="kub-modes"><article><b>Random Market</b><p>Ten days of changing regimes and uncertain outcomes.</p></article>' +
     "<article><b>Friends Challenge</b><p>Share a result to challenge a friend on the same seed.</p></article>" +
-    '<article><b>KUB Ranked</b><p>Three legacy scenarios with contract-compatible scoring.</p><a href="?mode=ranked">Open Ranked →</a></article>' +
+    '<article><b>Ranked Arcade</b><p>Three legacy scenarios with contract-compatible scoring.</p><a href="?mode=ranked">Open Ranked Arcade →</a></article>' +
     '<article><b>Classic Mode</b><p>The original deterministic trading terminal.</p><a href="?mode=classic">Open Classic →</a></article></section>'
   );
 }
@@ -988,44 +989,13 @@ async function handle(id: string) {
     return;
   }
   if (id === "board") {
-    dialog(
-      "KUB Leaderboard",
-      "<p>Loading confirmed legacy personal bests…</p>",
-    );
+    dialog("Global Leaderboard", "<p>Loading confirmed personal bests…</p>");
     try {
-      const rows = await (
-        await import("./wallet.ts")
-      ).leadersAt(
-        import.meta.env.VITE_GAME_CONTRACT ||
-          "0x4aC88757c07a4a3c84Bb2b24205a16f358Fcf18F",
-      );
-      if (!modal.open || modal.getAttribute("aria-label") !== "KUB Leaderboard")
-        return;
-      dialog(
-        "KUB Leaderboard",
-        rows.length
-          ? "<ol>" +
-              rows
-                .map(
-                  (r) =>
-                    "<li>" +
-                    r.player.slice(0, 6) +
-                    "…" +
-                    r.player.slice(-4) +
-                    " · " +
-                    units(r.score) +
-                    "</li>",
-                )
-                .join("") +
-              "</ol>"
-          : "<p>No confirmed scores yet.</p>",
-      );
+      const html = await (await import("./leaderboard.ts")).globalLeaderboard();
+      if (modal.open && modal.getAttribute("aria-label") === "Global Leaderboard") dialog("Global Leaderboard", html);
     } catch {
-      if (modal.open && modal.getAttribute("aria-label") === "KUB Leaderboard")
-        dialog(
-          "KUB Leaderboard",
-          "<p>Leaderboard is unavailable. Try again later.</p>",
-        );
+      if (modal.open && modal.getAttribute("aria-label") === "Global Leaderboard")
+        dialog("Global Leaderboard", "<p>Leaderboard is unavailable right now. Try again later.</p>");
     }
   }
 }

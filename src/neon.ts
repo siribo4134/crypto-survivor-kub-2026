@@ -1,4 +1,5 @@
 import "./neon.css";
+import "./neon-kub.css";
 import {
   actions,
   history,
@@ -21,6 +22,8 @@ import type { Proof } from "./wallet.ts";
 
 const app = document.querySelector<HTMLElement>("#app")!;
 const modal = document.querySelector<HTMLDialogElement>("#modal")!;
+document.body.classList.add("kub-edition");
+const ranked = new URLSearchParams(location.search).get("mode") === "ranked";
 const read = (k: string): any => {
   try {
     return JSON.parse(localStorage.getItem("cs2." + k) || "null");
@@ -49,6 +52,7 @@ type Run = {
   decisions: number[];
   challengeTarget: number | null;
   pendingResult?: boolean;
+  runId?: string;
 };
 function validRun(r: any): r is Run {
   return (
@@ -84,6 +88,8 @@ let scene: CityScene | undefined,
   selected = -1;
 let muted = read("muted") !== false;
 let verifying = false, reviewedFee = "";
+let walletAccount = "", walletBusy = false;
+let verified: Proof | undefined;
 let reduced =
   read("reduced") === null
     ? matchMedia("(prefers-reduced-motion: reduce)").matches
@@ -155,6 +161,9 @@ const stamp = (mask: number) =>
 function localMask() {
   return Number(read("badges")) || 0;
 }
+function currentRunId() {
+  return run.runId || "neon-legacy-" + run.scenario + "-" + run.decisions.join("");
+}
 function setRun(r: Run) {
   run = r;
   save("run", r);
@@ -176,7 +185,9 @@ function dialog(title: string, html: string, gate = "") {
   if (!modal.open) modal.showModal();
 }
 function showVerified(p: Proof) {
-  dialog("Confirmed on KUB", "<p>Score <b>" + money(p.score) + "</b></p><p>Personal best <b>" + money(p.best) + "</b></p><p>" + p.achievement + '</p><a target="_blank" rel="noopener" href="https://www.kubscan.com/tx/' + p.hash + '">Open receipt on KUB Scan ↗</a>');
+  verified = p;
+  if (mode === "results") render();
+  dialog("Confirmed on KUB", "<p>Score <b>" + money(p.score) + "</b></p><p>Personal best <b>" + money(p.best) + "</b></p><p>" + p.achievement + '</p><p class="transaction-hash">' + p.hash + '</p><a target="_blank" rel="noopener noreferrer" href="https://www.kubscan.com/tx/' + p.hash + '">Open receipt on KUB Scan ↗</a>');
 }
 function showWalletError(e: unknown) {
   dialog("KUB connection", '<p id="wallet-error"></p>');
@@ -390,6 +401,11 @@ function nextDay() {
     save("best", Math.max(Number(read("best")) || 0, value));
     mode = "results";
     render();
+    if (ranked) requestAnimationFrame(() => {
+      const verify = app.querySelector<HTMLButtonElement>('[data-neon="verify"]');
+      verify?.focus({ preventScroll: true });
+      verify?.scrollIntoView({ block: "center", behavior: "instant" });
+    });
   } else {
     render();
     showNews();
@@ -399,12 +415,14 @@ function start(resume = false, replay = false) {
   close();
   sound();
   if (!resume) {
+    verified = undefined;
     const scenario =
       challenge?.scenario ?? (replay ? (run.scenario + 1) % 3 : 0);
     setRun({
       scenario,
       decisions: [],
       challengeTarget: challenge?.target ?? null,
+      runId: "neon-" + Array.from(crypto.getRandomValues(new Uint32Array(3))).join("-"),
     });
   }
   position = { x: 265, y: 207 };
@@ -475,7 +493,7 @@ function titleMarkup() {
         run.challengeTarget === challenge.target));
   return (
     '<section class="neon-hero"><canvas id="neon-scene" aria-label="Animated original pixel art of Neon City"></canvas>' +
-    '<div class="hero-shade"></div><div class="neon-hero-copy"><p class="neon-kicker"><i></i> ARCADE DISTRICT / 01</p>' +
+    '<div class="hero-shade"></div><div class="neon-hero-copy"><p class="neon-kicker"><i></i> ' + (ranked ? "RANKED ARCADE / KUB" : "ARCADE DISTRICT / 01") + '</p>' +
     '<h1>CRYPTO<br> SURVIVOR<span>NEON CITY</span></h1><p class="neon-tag">Same Market. Different Decisions. Only the Smartest Survive.</p>' +
     (challenge
       ? '<p class="challenge-note">Challenge · ' +
@@ -487,9 +505,9 @@ function titleMarkup() {
         ? '<p class="challenge-note">Invalid challenge link. Start a normal run below.</p>'
         : "") +
     '<div class="neon-buttons">' +
-    btn("start", challenge ? "Play Challenge" : "Play Arcade →", "bright") +
+    btn("start", challenge ? "Play Challenge" : ranked ? "Play Ranked Arcade →" : "Play Arcade →", "bright") +
     (resumable ? btn("resume", "Resume Arcade", "quiet") : "") +
-    btn("classic", "Classic Mode", "quiet") +
+    (ranked ? btn("random", "Random Market", "quiet") : btn("ranked", "Ranked Arcade", "quiet")) +
     btn("guide", "Game Guide", "quiet") +
     "</div></div></section>" +
     '<section class="district-strip"><div><p class="neon-kicker">CITY DIRECTORY</p><h2>Four stops. Ten market days.</h2></div>' +
@@ -632,7 +650,7 @@ function resultsMarkup() {
   const mask = localMask();
   return (
     '<section class="neon-hero result-hero"><canvas id="neon-scene" aria-label="Neon City at closing bell"></canvas><div class="hero-shade"></div>' +
-    '<div class="neon-hero-copy"><p class="neon-kicker">CLOSING BELL / LOCAL RESULT</p><h1>' +
+    '<div class="neon-hero-copy"><p class="neon-kicker">CLOSING BELL / ' + (verified ? "CONFIRMED ON KUB" : "LOCAL RESULT") + '</p><h1>' +
     (value >= 100000 ? "VICTORY" : "REKT") +
     "<span>" +
     tier(value) +
@@ -659,18 +677,22 @@ function resultsMarkup() {
         money(Math.abs(diff)) +
         " <small>Target unverified</small></p>") +
     '<div class="neon-buttons">' +
+    (ranked ? btn("verify", verified ? "View confirmed score" : "Verify Score on KUB", "bright ranked-verify") : "") +
     btn(
       "replay",
       run.challengeTarget !== null ? "Replay Challenge" : "Play Again",
       "bright",
     ) +
     btn("history", "Portfolio History", "quiet") +
-    "</div></div></section>" +
+    "</div>" +
+    (verified ? '<div class="confirmed-score"><p>Verified score <b>' + money(verified.score) +
+      '</b></p><a class="transaction-hash" target="_blank" rel="noopener noreferrer" href="https://www.kubscan.com/tx/' +
+      verified.hash + '">' + verified.hash + '</a></div>' : "") +
+    "</div></section>" +
     '<section class="result-tools"><h2>Share the run</h2><p>Challenge a friend to the same scenario. Shared targets are unverified.</p>' +
     '<div class="neon-buttons">' +
     btn("share", "Challenge a Friend", "bright") +
     btn("card", "Share Result", "quiet") +
-    btn("verify", "Verify score on KUB", "quiet") +
     "</div></section>"
   );
 }
@@ -683,7 +705,8 @@ function render(reaction?: number) {
     '"><header class="neon-nav"><button class="neon-logo" data-neon="home"><i>✦</i> SURVIVOR <b>/ NEON CITY</b></button>' +
     "<nav>" +
     btn("guide", "Game Guide", "quiet") +
-    btn("board", "Leaderboard", "quiet") +
+    btn("board", "Global Leaderboard", "bright") +
+    btn("wallet", walletAccount ? "Disconnect " + walletAccount.slice(0, 6) + "…" + walletAccount.slice(-4) : "Connect Wallet", "bright") +
     btn("sound", muted ? "Sound off" : "Sound on", "quiet") +
     btn("motion", reduced ? "Motion reduced" : "Motion on", "quiet") +
     "</nav></header>" +
@@ -714,7 +737,9 @@ function render(reaction?: number) {
     reduced,
     mode !== "arcade",
     tape[orders[run.scenario][n]][0],
+    true,
   );
+  if (modal.open) scene.pause();
 }
 async function copyLink(url: string) {
   try {
@@ -725,8 +750,10 @@ async function copyLink(url: string) {
   }
 }
 function shareDialog() {
-  const score = total(history(run.scenario, run.decisions)[10]),
-    url = challengeUrl(run.scenario, score);
+  const score = total(history(run.scenario, run.decisions)[10]);
+  const shared = new URL(challengeUrl(run.scenario, score));
+  if (ranked) shared.searchParams.set("mode", "ranked");
+  const url = shared.toString();
   const post =
     "I survived 10 days in Neon City. Final portfolio " +
     money(score) +
@@ -825,8 +852,24 @@ async function handle(id: string) {
     render();
     return;
   }
-  if (id === "classic") {
-    location.href = location.pathname + "?mode=classic";
+  if (id === "ranked" || id === "random") {
+    location.href = location.pathname + (id === "ranked" ? "?mode=ranked" : "");
+    return;
+  }
+  if (id === "wallet") {
+    if (walletBusy) return;
+    walletBusy = true;
+    try {
+      const w = await import("./wallet.ts");
+      if (walletAccount) {
+        await w.disconnect();
+        walletAccount = "";
+      } else {
+        walletAccount = await w.connect();
+        dialog("Wallet connected", "<p>Connected to KUB Mainnet.</p>");
+      }
+    } catch (e) { showWalletError(e); }
+    finally { walletBusy = false; render(); }
     return;
   }
   if (id === "start") {
@@ -851,40 +894,13 @@ async function handle(id: string) {
     return;
   }
   if (id === "board") {
-    dialog("KUB Leaderboard", "<p>Loading confirmed personal bests…</p>");
+    dialog("Global Leaderboard", "<p>Loading confirmed personal bests…</p>");
     try {
-      const rows = await (
-        await import("./wallet.ts")
-      ).leadersAt(
-        import.meta.env.VITE_GAME_CONTRACT ||
-          "0x4aC88757c07a4a3c84Bb2b24205a16f358Fcf18F",
-      );
-      if (!modal.open || modal.dataset.view !== "KUB Leaderboard") return;
-      dialog(
-        "KUB Leaderboard",
-        rows.length
-          ? "<ol>" +
-              rows
-                .map(
-                  (r) =>
-                    "<li>" +
-                    r.player.slice(0, 6) +
-                    "…" +
-                    r.player.slice(-4) +
-                    " · " +
-                    money(r.score) +
-                    "</li>",
-                )
-                .join("") +
-              "</ol>"
-          : "<p>No confirmed scores yet.</p>",
-      );
+      const html = await (await import("./leaderboard.ts")).globalLeaderboard();
+      if (modal.open && modal.dataset.view === "Global Leaderboard") dialog("Global Leaderboard", html);
     } catch {
-      if (modal.open && modal.dataset.view === "KUB Leaderboard")
-        dialog(
-          "KUB Leaderboard",
-          "<p>Leaderboard is unavailable right now. Try again later.</p>",
-        );
+      if (modal.open && modal.dataset.view === "Global Leaderboard")
+        dialog("Global Leaderboard", "<p>Leaderboard is unavailable right now. Try again later.</p>");
     }
     return;
   }
@@ -921,18 +937,20 @@ async function handle(id: string) {
     return;
   }
   if (id === "verify") {
-    if (verifying || run.decisions.length !== 10) return;
+    if (!ranked || verifying || run.decisions.length !== 10) return;
+    if (verified) { showVerified(verified); return; }
     verifying = true;
     try {
       const w = await import("./wallet.ts");
-      const runId = "neon-legacy-" + run.scenario + "-" + run.decisions.join("");
+      const runId = currentRunId();
       const prior = w.pending(runId, run.scenario, run.decisions);
       if (prior) {
         const proof = await w.confirm(runId, prior, run.scenario, run.decisions);
         showVerified(proof);
       } else {
-        await w.connect();
+        walletAccount = await w.connect();
         reviewedFee = await w.quote(run.scenario, run.decisions);
+        render();
         dialog("Verify this run", "<p>One zero-value KUB Mainnet transaction submits your decisions.</p><p>Estimated network fee <b>" + reviewedFee + " KUB</b></p><p>Cancel if your wallet shows a security warning.</p>" + btn("verify-confirm", "Continue to wallet", "bright"));
       }
     } catch (e) {
@@ -945,7 +963,7 @@ async function handle(id: string) {
     verifying = true;
     try {
       const w = await import("./wallet.ts");
-      const proof = await w.submit("neon-legacy-" + run.scenario + "-" + run.decisions.join(""), run.scenario, run.decisions, reviewedFee);
+      const proof = await w.submit(currentRunId(), run.scenario, run.decisions, reviewedFee);
       showVerified(proof);
     } catch (e) {
       showWalletError(e);
@@ -1000,6 +1018,11 @@ async function handle(id: string) {
 document.addEventListener("click", (e) => {
   const b = (e.target as HTMLElement).closest<HTMLElement>("[data-neon]");
   if (b) void handle(b.dataset.neon!);
+});
+window.addEventListener("cs-wallet-reset", () => {
+  walletAccount = "";
+  reviewedFee = "";
+  render();
 });
 matchMedia("(max-width: 600px)").addEventListener("change", () => {
   if (mode === "arcade" && !modal.open) render();

@@ -246,15 +246,24 @@ async function main() {
     assert.match(await page.locator("dialog").innerText(), /1,104.59/);
     await page.setViewportSize({ width: mode === "com.kubwallet" ? 360 : mode === "io.metamask" ? 1280 : 390, height: 850 });
     await page.goto(base + "/?mode=ranked");
+    const neonClick = id => page.locator('[data-neon="' + id + '"]').click();
     const connectButton = page.getByRole("button", { name: "Connect Wallet", exact: true });
     assert.equal(await connectButton.isVisible(), true);
-    for (let i = 0; i < 10; i++) await click("a3");
+    await page.locator("#neon-scene").waitFor();
+    assert.equal(await page.locator(".neon-hero").count(), 1);
+    await neonClick("start");
+    if (await page.locator('#modal[data-gate="tutorial"]').count()) await neonClick("lesson-skip");
+    await neonClick("enter-city");
+    for (let i = 0; i < 10; i++) {
+      await neonClick("go3"); await neonClick("decision"); await neonClick("next-day");
+      if (i < 9) await neonClick("enter-city");
+    }
     const verifyButton = page.getByRole("button", { name: "Verify Score on KUB", exact: true });
     assert.equal(await verifyButton.isVisible(), true);
     const box = await verifyButton.boundingBox();
     assert.ok(box && box.width >= 150 && box.height >= 44, "Verification must be prominent");
     await page.waitForFunction(() => {
-      const r = document.querySelector('[data-id="submit"]')?.getBoundingClientRect();
+      const r = document.querySelector('[data-neon="verify"]')?.getBoundingClientRect();
       return r && r.top >= 0 && r.bottom <= innerHeight;
     });
     const connectFirst = mode === "com.kubwallet";
@@ -268,16 +277,18 @@ async function main() {
       }).click();
     }
     if (connectFirst) {
+      await page.getByRole("heading", { name: "Wallet connected" }).waitFor();
+      await neonClick("close");
       assert.equal(sent, 1, "Connecting must not send a transaction");
       await verifyButton.click();
     }
     await page.getByRole("heading", { name: "Verify this run" }).waitFor();
     assert.equal(sent, 1, "Review must not send a transaction");
-    await click("confirm");
+    await neonClick("verify-confirm");
     await page.getByRole("heading", { name: "Confirmed on KUB" }).waitFor();
     assert.match(await page.getByRole("link", { name: /Open receipt on KUB Scan/ }).getAttribute("href"), /^https:\/\/www\.kubscan\.com\/tx\/0x[0-9a-f]{64}$/i);
     assert.equal(sent, 2);
-    await click("close");
+    await neonClick("close");
     assert.match(await page.locator(".confirmed-score").innerText(), /1,104.59/);
     assert.match(await page.locator(".confirmed-score a").innerText(), /^0x[0-9a-f]{64}$/i);
     console.log(

@@ -65,11 +65,19 @@ async function main() {
       try {
         await page.goto(origin + "/?mode=ranked", { waitUntil: "networkidle" });
         assert.equal(await page.getByRole("button", { name: "Connect Wallet", exact: true }).isVisible(), true);
-        for (let i = 0; i < 10; i++) await page.locator('[data-id="a3"]').click();
+        await page.locator(".neon-hero #neon-scene").waitFor();
+        const click = id => page.locator('[data-neon="' + id + '"]').click();
+        await click("start");
+        if (await page.locator('#modal[data-gate="tutorial"]').count()) await click("lesson-skip");
+        await click("enter-city");
+        for (let i = 0; i < 10; i++) {
+          await click("go3"); await click("decision"); await click("next-day");
+          if (i < 9) await click("enter-city");
+        }
         const verify = page.getByRole("button", { name: "Verify Score on KUB", exact: true });
         assert.equal(await verify.isVisible(), true);
         await page.waitForFunction(() => {
-          const r = document.querySelector('[data-id="submit"]').getBoundingClientRect();
+          const r = document.querySelector('[data-neon="verify"]').getBoundingClientRect();
           return r.top >= 0 && r.bottom <= innerHeight;
         });
         await verify.click();

@@ -11,6 +11,49 @@ body.kub-edition {
   background: radial-gradient(ellipse at 75% 0%, #15392a 0%, #0c1411 55%);
   color: var(--nc-ink);
 }
+.kub-edition .ranked-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 1px solid #00c878;
+  border-radius: 8px;
+  color: #85ffc1;
+  font-weight: 800;
+  text-decoration: none;
+}
+.kub-edition .ranked-link:hover {
+  background: #20392a;
+}
+.global-leaderboard {
+  padding: 0;
+  list-style: none;
+}
+.global-leaderboard li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid #294337;
+}
+.leader-address, .transaction-hash {
+  overflow-wrap: anywhere;
+  font-family: monospace;
+  font-size: 12px;
+}
+.confirmed-score {
+  margin-top: 12px;
+}
+.ranked-verify {
+  min-height: 48px;
+  min-width: min(220px, 100%);
+  font-size: 16px;
+}
+.kub-edition .neon-nav .bright {
+  padding: 8px 11px;
+  font-size: 12px;
+}
 .kub-edition .neon-logo b {
   color: #85ffc1;
 }

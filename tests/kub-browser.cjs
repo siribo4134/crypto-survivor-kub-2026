@@ -221,10 +221,17 @@ async function main() {
       );
       if (width === 1280) {
         await page.goto(base + "?mode=ranked");
-        await page.getByText("KUB RANKED / LEGACY RULES").waitFor();
-        for (let i = 0; i < 10; i++)
-          await page.locator('[data-id="a3"]').click();
-        assert.equal(await page.locator(".balance").innerText(), "$1,104.59");
+        await page.locator(".neon-hero").waitFor();
+        const rankedClick = id => page.locator('[data-neon="' + id + '"]').click();
+        await rankedClick("start");
+        if (await gate("tutorial").count()) await rankedClick("lesson-skip");
+        await rankedClick("enter-city");
+        for (let i = 0; i < 10; i++) {
+          await rankedClick("go3"); await rankedClick("decision"); await rankedClick("next-day");
+          if (i < 9) await rankedClick("enter-city");
+        }
+        await page.getByRole("button", { name: "Verify Score on KUB" }).waitFor();
+        assert.match(await page.locator(".result-value").innerText(), /1,104.59/);
       }
       assert.deepEqual(errors, []);
       await ctx.close();
