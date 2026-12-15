@@ -14,6 +14,8 @@ MetaMask displayed **Malicious site** for the production origin during the propo
 - `src/neon-share.ts` validates scenario links and draws local result cards. URL targets and local achievements are explicitly unverified.
 - Classic retains its existing wallet integration. Neon City provides a read-only leaderboard and a paused score-verification entry while the security warning remains unresolved. The contract and ABI are unchanged.
 - The offline cache includes the built Classic and Neon City chunks. Asset provenance is recorded in [NEON_ASSET_LICENSES.md](NEON_ASSET_LICENSES.md).
+- `src/neon-learning.ts` derives action previews and daily outcomes from the existing engine and supplies editorial context for each signal. The daily result is persisted until the player continues.
+- The Game Guide and replayable tutorial are available from the title or navigation. Tutorial completion is saved locally.
 
 ## Local review
 

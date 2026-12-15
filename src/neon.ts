@@ -16,6 +16,7 @@ import {
   type CityScene,
 } from "./neon-city.ts";
 import { challengeUrl, parseChallenge, resultCard } from "./neon-share.ts";
+import { allocation, mechanics, newsFor, reportFor } from "./neon-learning.ts";
 
 const app = document.querySelector<HTMLElement>("#app")!;
 const modal = document.querySelector<HTMLDialogElement>("#modal")!;
@@ -46,6 +47,7 @@ type Run = {
   scenario: number;
   decisions: number[];
   challengeTarget: number | null;
+  pendingResult?: boolean;
 };
 function validRun(r: any): r is Run {
   return (
@@ -58,6 +60,8 @@ function validRun(r: any): r is Run {
     r.decisions.every(
       (a: unknown) => Number.isInteger(a) && Number(a) >= 0 && Number(a) < 4,
     ) &&
+    (r.pendingResult === undefined || typeof r.pendingResult === "boolean") &&
+    (!r.pendingResult || r.decisions.length > 0) &&
     (r.challengeTarget === null ||
       (Number.isInteger(r.challengeTarget) &&
         r.challengeTarget > 0 &&
@@ -68,7 +72,12 @@ const saved = read("run");
 let run: Run = validRun(saved)
   ? saved
   : { scenario: 0, decisions: [], challengeTarget: null };
-let mode: "title" | "arcade" | "results" = "title";
+type Mode = "title" | "arcade" | "results" | "guide";
+let mode: Mode = "title";
+let phase: "explore" | "news" | "tutorial" | "result" = "explore";
+let guideFrom: Exclude<Mode, "guide"> = "title";
+let tutorialReturn: "arcade" | "guide" = "arcade";
+let lesson = 0;
 let position: CityPosition = { x: 265, y: 207 };
 let scene: CityScene | undefined,
   selected = -1;
@@ -80,12 +89,6 @@ let reduced =
 let audio: AudioContext | undefined,
   music: number | undefined,
   beat = 0;
-const descriptions = [
-  "Invest half your available cash in ARC.",
-  "Keep your current positions through the next market move.",
-  "Sell half your ARC exposure into cash.",
-  "Exit ARC at a 2% conversion cost, then earn 1% on stable cash.",
-];
 const locals = [
   "The ticker moves faster than my coffee budget.",
   "I keep a spare umbrella and a spare thesis.",
@@ -154,26 +157,235 @@ function setRun(r: Run) {
   run = r;
   save("run", r);
 }
-function dialog(title: string, html: string) {
+function dialog(title: string, html: string, gate = "") {
   scene?.pause();
+  if (gate) modal.dataset.gate = gate;
+  else delete modal.dataset.gate;
+  modal.classList.toggle("reduce", reduced);
+  modal.dataset.view = title;
+  modal.setAttribute("aria-label", title);
   modal.innerHTML =
     '<div class="neon-dialog-head"><h2>' +
     title +
     "</h2>" +
-    btn("close", "Close ×", "quiet") +
+    (gate ? "" : btn("close", "Close ×", "quiet")) +
     "</div>" +
     html;
   if (!modal.open) modal.showModal();
 }
 function close() {
+  delete modal.dataset.gate;
+  delete modal.dataset.view;
+  app.querySelector(".neon-shell")?.removeAttribute("data-lesson");
   if (modal.open) modal.close();
   scene?.resume();
   selected = -1;
 }
 modal.addEventListener("close", () => {
+  if (modal.open) return;
   scene?.resume();
   selected = -1;
 });
+modal.addEventListener("cancel", (e) => {
+  if (modal.dataset.gate) e.preventDefault();
+});
+const signed = (n: number) => (n < 0 ? "−" : "+") + money(Math.abs(n));
+const percent = (bps: number) =>
+  (bps > 0 ? "+" : "") + (bps / 100).toFixed(2) + "%";
+const lessons = [
+  [
+    "Read the wire",
+    "Breaking News introduces each market day. Read the headline, context and sentiment before choosing a position.",
+    "WIRE",
+  ],
+  [
+    "Explore the district",
+    "Move with WASD or arrow keys, tap the street, or choose a destination. Exploring never advances the day.",
+    "MOVE",
+  ],
+  [
+    "Visit a location",
+    "Exchange, Safe House, Cash Out Station and DeFi Farm each offer one action. Enter a door to preview it.",
+    "STOPS",
+  ],
+  [
+    "Confirm your decision",
+    "Review the immediate allocation, then confirm to advance one market day. Cancel to keep exploring. Your daily result explains what happened.",
+    "CONFIRM",
+  ],
+] as const;
+function lessonArt(index: number) {
+  const art = [
+    '<span class="lesson-wire"><b>WIRE</b><i></i><i></i><em>Sentiment</em></span>',
+    '<span class="lesson-keys"><b>W</b><b>A</b><b>S</b><b>D</b><em>Tap to move</em></span>',
+    '<span class="lesson-stops"><b>EX</b><b>SH</b><b>CO</b><b>DF</b></span>',
+    '<span class="lesson-confirm"><b>Preview</b><i>→</i><b>Confirm</b></span>',
+  ];
+  return (
+    '<div class="lesson-art lesson-' +
+    index +
+    '" aria-hidden="true">' +
+    art[index] +
+    "</div>"
+  );
+}
+function tutorial(from: "arcade" | "guide", index = 0) {
+  tutorialReturn = from;
+  lesson = index;
+  phase = "tutorial";
+  app.querySelector(".neon-shell")?.setAttribute("data-lesson", String(index));
+  const [title, copy] = lessons[lesson];
+  dialog(
+    "Arcade Tutorial",
+    '<p class="neon-kicker">LESSON ' +
+      (lesson + 1) +
+      " / " +
+      lessons.length +
+      "</p>" +
+      lessonArt(lesson) +
+      "<h3>" +
+      title +
+      "</h3><p>" +
+      copy +
+      '</p><div class="neon-buttons">' +
+      btn(
+        "lesson-next",
+        lesson === lessons.length - 1 ? "Finish tutorial" : "Next lesson →",
+        "bright",
+      ) +
+      btn("lesson-skip", "Skip tutorial", "quiet") +
+      "</div>",
+    "tutorial",
+  );
+}
+function finishTutorial() {
+  if (phase !== "tutorial") return;
+  save("tutorial-complete", true);
+  close();
+  phase = "explore";
+  if (tutorialReturn === "arcade") showNews();
+}
+function showNews() {
+  if (mode !== "arcade" || run.decisions.length >= 10) return;
+  phase = "news";
+  const news = newsFor(run.scenario, run.decisions.length);
+  const event = news.event;
+  dialog(
+    "Breaking News",
+    '<div class="news-burst event-' +
+      news.index +
+      " mood-" +
+      event[3].toLowerCase() +
+      '">' +
+      '<div class="burst-art" aria-hidden="true"><span>' +
+      news.symbol +
+      "</span><i></i><i></i><i></i></div>" +
+      '<div><p class="neon-kicker">DAY ' +
+      String(run.decisions.length + 1).padStart(2, "0") +
+      " / 10 · MARKET WIRE</p>" +
+      "<h3>" +
+      event[0] +
+      '</h3><span class="sentiment-tag">' +
+      event[3] +
+      "</span></div></div>" +
+      "<h4>" +
+      event[1] +
+      "</h4><p>" +
+      event[2] +
+      "</p>" +
+      '<div class="market-context"><b>Market context</b><p>' +
+      news.context +
+      "</p></div>" +
+      '<div class="neon-buttons">' +
+      btn("enter-city", "Enter the city →", "bright") +
+      "</div>",
+    "news",
+  );
+  // Each existing event has its own short, original cue. Muted audio stays silent.
+  if (!muted)
+    note(
+      [440, 294, 659, 196, 523, 330, 587, 220, 494, 370][news.index],
+      0.24,
+      0.04,
+      "triangle",
+    );
+}
+function showDaily() {
+  if (!run.decisions.length) return;
+  phase = "result";
+  const r = reportFor(run.scenario, run.decisions);
+  const impact = r.marketImpact;
+  dialog(
+    "Daily Market Result",
+    '<p class="neon-kicker">DAY ' +
+      (r.day + 1) +
+      " · " +
+      r.news.event[0].toUpperCase() +
+      "</p>" +
+      '<div class="daily-delta ' +
+      (r.profit < 0 ? "negative" : "positive") +
+      '">' +
+      signed(r.profit) +
+      "<small>Daily profit / loss</small></div>" +
+      "<p><b>Selected action · " +
+      r.actionName +
+      "</b></p><p>" +
+      mechanics[r.action] +
+      "</p>" +
+      '<div class="daily-table"><div><span>Portfolio</span><b>' +
+      money(r.previous) +
+      " → " +
+      money(r.current) +
+      "</b></div>" +
+      "<div><span>Cash</span><b>" +
+      money(r.before.cash) +
+      " → " +
+      money(r.after.cash) +
+      "</b></div>" +
+      "<div><span>ARC exposure</span><b>" +
+      money(r.before.risk) +
+      " → " +
+      money(r.after.risk) +
+      "</b></div></div>" +
+      '<div class="market-context"><b>Market outcome · ARC ' +
+      percent(r.news.event[4]) +
+      "</b>" +
+      "<p>After the action, market repricing changed your ARC exposure by " +
+      signed(impact) +
+      ". Cash changed by " +
+      signed(r.immediate.cash - r.before.cash) +
+      " during allocation.</p></div>" +
+      '<div class="neon-buttons">' +
+      btn(
+        "next-day",
+        run.decisions.length === 10
+          ? "View final results →"
+          : "Continue to next day →",
+        "bright",
+      ) +
+      "</div>",
+    "result",
+  );
+}
+function nextDay() {
+  if (phase !== "result" || !run.pendingResult) return;
+  close();
+  setRun({ ...run, pendingResult: false });
+  phase = "explore";
+  if (run.decisions.length === 10) {
+    const value = total(history(run.scenario, run.decisions)[10]);
+    let mask = localMask() | (1 << run.scenario);
+    if (value >= 120000) mask |= 8;
+    if (value >= 150000) mask |= 16;
+    save("badges", mask);
+    save("best", Math.max(Number(read("best")) || 0, value));
+    mode = "results";
+    render();
+  } else {
+    render();
+    showNews();
+  }
+}
 function start(resume = false, replay = false) {
   close();
   sound();
@@ -187,19 +399,40 @@ function start(resume = false, replay = false) {
     });
   }
   position = { x: 265, y: 207 };
-  mode = run.decisions.length === 10 ? "results" : "arcade";
+  phase = "explore";
+  mode =
+    run.decisions.length === 10 && !run.pendingResult ? "results" : "arcade";
   render();
+  if (mode === "arcade") {
+    if (run.pendingResult) showDaily();
+    else if (!read("tutorial-complete")) tutorial("arcade");
+    else showNews();
+  }
 }
 function preview(i: number) {
+  if (phase !== "explore" || mode !== "arcade") return;
   selected = i;
   const d = districts[i];
+  const before = history(run.scenario, run.decisions).at(-1)!;
+  const immediate = allocation(before, i);
   dialog(
     d.name,
     '<p class="neon-kicker">DAY ' +
       (run.decisions.length + 1) +
       " · ACTION PREVIEW</p><p>" +
-      descriptions[i] +
+      mechanics[i] +
       "</p>" +
+      '<div class="daily-table"><div><span>Cash after action</span><b>' +
+      money(before.cash) +
+      " → " +
+      money(immediate.cash) +
+      "</b></div>" +
+      "<div><span>ARC after action</span><b>" +
+      money(before.risk) +
+      " → " +
+      money(immediate.risk) +
+      "</b></div></div>" +
+      '<p class="sub">Immediate allocation only. Market prices may move afterward. Amounts round down to cents.</p>' +
       '<p>Exploring is free. Confirm to advance the market by one day.</p><div class="neon-buttons">' +
       btn("decision", "Confirm " + actions[i], "bright") +
       btn("close", "Keep exploring", "quiet") +
@@ -207,26 +440,30 @@ function preview(i: number) {
   );
 }
 function decide() {
-  if (mode !== "arcade" || selected < 0 || run.decisions.length >= 10) return;
+  if (
+    mode !== "arcade" ||
+    phase !== "explore" ||
+    selected < 0 ||
+    run.decisions.length >= 10
+  )
+    return;
   const i = selected;
-  const previous = total(history(run.scenario, run.decisions).at(-1)!);
   const next = [...run.decisions, i];
-  const value = total(history(run.scenario, next).at(-1)!);
   close();
   sound(i);
-  setRun({ ...run, decisions: next });
-  if (next.length === 10) {
-    let mask = localMask() | (1 << run.scenario);
-    if (value >= 120000) mask |= 8;
-    if (value >= 150000) mask |= 16;
-    save("badges", mask);
-    save("best", Math.max(Number(read("best")) || 0, value));
-    mode = "results";
-  }
-  render(value - previous);
+  setRun({ ...run, decisions: next, pendingResult: true });
+  phase = "result";
+  render();
+  showDaily();
 }
 function titleMarkup() {
-  const resumable = validRun(saved) || validRun(run);
+  const resumable =
+    validRun(run) &&
+    run.decisions.length > 0 &&
+    (run.decisions.length < 10 || run.pendingResult) &&
+    (!challenge ||
+      (run.scenario === challenge.scenario &&
+        run.challengeTarget === challenge.target));
   return (
     '<section class="neon-hero"><canvas id="neon-scene" aria-label="Animated original pixel art of Neon City"></canvas>' +
     '<div class="hero-shade"></div><div class="neon-hero-copy"><p class="neon-kicker"><i></i> ARCADE DISTRICT / 01</p>' +
@@ -242,13 +479,9 @@ function titleMarkup() {
         : "") +
     '<div class="neon-buttons">' +
     btn("start", challenge ? "Play Challenge" : "Play Arcade →", "bright") +
-    (resumable &&
-    !challenge &&
-    run.decisions.length > 0 &&
-    run.decisions.length < 10
-      ? btn("resume", "Resume Arcade", "quiet")
-      : "") +
+    (resumable ? btn("resume", "Resume Arcade", "quiet") : "") +
     btn("classic", "Classic Mode", "quiet") +
+    btn("guide", "Game Guide", "quiet") +
     "</div></div></section>" +
     '<section class="district-strip"><div><p class="neon-kicker">CITY DIRECTORY</p><h2>Four stops. Ten market days.</h2></div>' +
     districts
@@ -270,14 +503,16 @@ function titleMarkup() {
 }
 function arcadeMarkup() {
   const n = run.decisions.length,
+    day = run.pendingResult ? n - 1 : n,
     states = history(run.scenario, run.decisions),
     p = states[n],
     value = total(p);
-  const event = tape[orders[run.scenario][Math.min(n, 9)]],
+  const news = newsFor(run.scenario, Math.min(day, 9)),
+    event = news.event,
     mood = event[3];
   return (
     '<section class="neon-play"><div class="neon-hud"><div><small>MARKET DAY</small><b>' +
-    String(n + 1).padStart(2, "0") +
+    String(Math.min(day + 1, 10)).padStart(2, "0") +
     " / 10</b></div>" +
     "<div><small>PORTFOLIO</small><b>" +
     money(value) +
@@ -294,15 +529,28 @@ function arcadeMarkup() {
     '<div><small>SENTIMENT</small><b class="mood">' +
     mood +
     "</b></div></div>" +
+    '<section class="round-news event-' +
+    news.index +
+    " mood-" +
+    mood.toLowerCase() +
+    '" aria-label="Current market news">' +
+    '<div class="round-news-symbol" aria-hidden="true">' +
+    news.symbol +
+    '</div><div><p class="neon-kicker">BREAKING NEWS · DAY ' +
+    String(Math.min(day + 1, 10)).padStart(2, "0") +
+    "</p><h2>" +
+    event[0] +
+    " <span>" +
+    event[1] +
+    "</span></h2><p>" +
+    event[2] +
+    '</p></div><span class="sentiment-tag">' +
+    mood +
+    "</span></section>" +
     '<div class="city-frame"><canvas id="neon-scene" aria-label="Neon City. Move with WASD, arrow keys or destination buttons." tabindex="0"></canvas>' +
     '<div class="city-caption"><span>● LIVE DISTRICT</span><span>' +
     scenarios[run.scenario] +
     "</span></div></div>" +
-    '<div class="news-ticker"><b>WIRE / ' +
-    event[0].toUpperCase() +
-    "</b><span>" +
-    event[1] +
-    "</span></div>" +
     '<div class="city-controls"><div><p class="neon-kicker">DESTINATIONS</p><p>Walk to a door or choose a stop. Confirm an action to advance.</p></div>' +
     '<div class="destinations">' +
     districts
@@ -318,6 +566,53 @@ function arcadeMarkup() {
     '<div class="city-foot"><p class="city-help">WASD / arrow keys · Tap the street to move · Select a destination on mobile</p>' +
     btn("talk", "Talk to locals", "quiet") +
     "</div></section>"
+  );
+}
+function guideMarkup() {
+  return (
+    '<section class="guide-hero"><canvas id="neon-scene" aria-label="Neon City artwork"></canvas>' +
+    '<div><p class="neon-kicker">PLAYER HANDBOOK / 01</p><h1>Game Guide</h1>' +
+    "<p>Ten market days. One simulated portfolio. Make each decision count.</p>" +
+    '<div class="neon-buttons">' +
+    btn("guide-back", "← Back to game", "bright") +
+    btn("tutorial-replay", "Replay Tutorial", "quiet") +
+    "</div></div></section>" +
+    '<div class="guide-grid">' +
+    '<section><p class="neon-kicker">01 / OBJECTIVE</p><h2>Survive the market</h2>' +
+    "<p>Start with $1,000 in simulated money, survive ten market days and maximize your final portfolio. Exploring the city does not advance time.</p></section>" +
+    '<section><p class="neon-kicker">02 / MARKET WIRE</p><h2>Read the news</h2>' +
+    "<p>Each day starts with a headline, context and sentiment. Bullish, bearish, cautious, neutral and volatile signals describe the market mood. Signals carry uncertainty and do not reveal the next price.</p></section>" +
+    '<section class="guide-wide"><p class="neon-kicker">03 / CITY DIRECTORY</p><h2>Four financial locations</h2>' +
+    '<div class="guide-districts">' +
+    districts
+      .map(
+        (d, i) =>
+          '<article class="d' +
+          i +
+          '"><b class="guide-icon" aria-hidden="true">' +
+          ["▥", "⌂", "▣", "✣"][i] +
+          "</b><h3>" +
+          d.name +
+          " / " +
+          actions[i] +
+          "</h3><p>" +
+          mechanics[i] +
+          "</p></article>",
+      )
+      .join("") +
+    "</div><p>Allocation and yield use integer cents and round down. The market then reprices remaining ARC exposure. Confirming an action advances exactly one day.</p></section>" +
+    '<section><p class="neon-kicker">04 / CONTROLS</p><h2>Move and confirm</h2>' +
+    "<p>Use WASD or arrow keys on desktop. On touch screens, tap the street or choose a destination. Enter a building to preview an action. Cancel to keep exploring or confirm to advance.</p></section>" +
+    '<section><p class="neon-kicker">05 / PORTFOLIO</p><h2>Read your balance</h2>' +
+    "<p>Cash is simulated stable cash. ARC exposure is the current value of your market position. Portfolio value is cash plus ARC exposure. ROI is the change from $1,000 divided by $1,000, expressed as a percentage.</p></section>" +
+    '<section><p class="neon-kicker">06 / PROGRESSION</p><h2>Ranks and achievements</h2>' +
+    "<p>Bag holder is below $1,000. Survivor starts at $1,000, Cycle rider at $1,200 and Market legend at $1,500. Local scenario stamps and return milestones accumulate across completed runs.</p></section>" +
+    '<section><p class="neon-kicker">07 / FRIENDS</p><h2>Challenge and share</h2>' +
+    "<p>Share a scenario link from the results screen. Friends face the same scenario with their own decisions. Link targets are editable and unverified. Download a PNG card or prepare an X post.</p></section>" +
+    '<section><p class="neon-kicker">08 / KUB</p><h2>Local and confirmed scores</h2>' +
+    "<p>Practice and shared scores remain local. The KUB leaderboard displays confirmed personal bests from the existing contract. V2 score submission is paused while the wallet warning remains unresolved.</p></section>" +
+    '<section><p class="neon-kicker">09 / SIMULATION</p><h2>Play safely</h2>' +
+    "<p>All money and trading are simulated. There is no real-money trading, deposit or wagering. A wallet is optional for practice.</p></section></div>"
   );
 }
 function resultsMarkup() {
@@ -378,7 +673,7 @@ function render(reaction?: number) {
     (reduced ? "reduce" : "") +
     '"><header class="neon-nav"><button class="neon-logo" data-neon="home"><i>✦</i> SURVIVOR <b>/ NEON CITY</b></button>' +
     "<nav>" +
-    btn("rules", "How to Play", "quiet") +
+    btn("guide", "Game Guide", "quiet") +
     btn("board", "Leaderboard", "quiet") +
     btn("sound", muted ? "Sound off" : "Sound on", "quiet") +
     btn("motion", reduced ? "Motion reduced" : "Motion on", "quiet") +
@@ -387,7 +682,9 @@ function render(reaction?: number) {
       ? titleMarkup()
       : mode === "arcade"
         ? arcadeMarkup()
-        : resultsMarkup()) +
+        : mode === "guide"
+          ? guideMarkup()
+          : resultsMarkup()) +
     (reaction !== undefined
       ? '<div class="reaction ' +
         (reaction < 0 ? "negative" : "positive") +
@@ -398,7 +695,7 @@ function render(reaction?: number) {
       : "") +
     '<footer class="neon-footer"><span>NEON CITY / ORIGINAL PIXEL ARCADE</span><span>Simulated markets · No wagers</span></footer></div>';
   const canvas = app.querySelector<HTMLCanvasElement>("#neon-scene")!;
-  const n = Math.min(run.decisions.length, 9),
+  const n = Math.min(run.decisions.length - (run.pendingResult ? 1 : 0), 9),
     mood = tape[orders[run.scenario][n]][3];
   scene = startCity(
     canvas,
@@ -473,6 +770,46 @@ async function handle(id: string) {
     render();
     return;
   }
+  if (id === "guide") {
+    if (mode !== "guide" && phase === "explore") {
+      guideFrom = mode;
+      mode = "guide";
+      render();
+    }
+    return;
+  }
+  if (id === "guide-back") {
+    if (mode === "guide") {
+      mode = guideFrom;
+      render();
+    }
+    return;
+  }
+  if (id === "tutorial-replay") {
+    if (mode === "guide") tutorial("guide");
+    return;
+  }
+  if (id === "lesson-next") {
+    if (phase !== "tutorial") return;
+    if (lesson === lessons.length - 1) finishTutorial();
+    else tutorial(tutorialReturn, lesson + 1);
+    return;
+  }
+  if (id === "lesson-skip") {
+    finishTutorial();
+    return;
+  }
+  if (id === "enter-city") {
+    if (phase === "news") {
+      phase = "explore";
+      close();
+    }
+    return;
+  }
+  if (id === "next-day") {
+    nextDay();
+    return;
+  }
   if (id === "home") {
     close();
     mode = "title";
@@ -495,27 +832,6 @@ async function handle(id: string) {
     start(false, true);
     return;
   }
-  if (id === "rules") {
-    dialog(
-      "How to Play",
-      "<p>Arrive with $1,000 in simulated cash. Survive ten market days by reading the wire and choosing a location.</p>" +
-        "<ul>" +
-        districts
-          .map(
-            (d, i) =>
-              "<li><b>" +
-              d.name +
-              " · " +
-              actions[i] +
-              "</b> — " +
-              descriptions[i] +
-              "</li>",
-          )
-          .join("") +
-        "</ul><p>Move with WASD, arrow keys, touch the street or choose a destination. Previewing a stop does not advance the day.</p>",
-    );
-    return;
-  }
   if (id === "talk") {
     dialog(
       "Street conversation",
@@ -534,7 +850,7 @@ async function handle(id: string) {
         import.meta.env.VITE_GAME_CONTRACT ||
           "0x4aC88757c07a4a3c84Bb2b24205a16f358Fcf18F",
       );
-      if (!modal.open) return;
+      if (!modal.open || modal.dataset.view !== "KUB Leaderboard") return;
       dialog(
         "KUB Leaderboard",
         rows.length
@@ -555,7 +871,7 @@ async function handle(id: string) {
           : "<p>No confirmed scores yet.</p>",
       );
     } catch {
-      if (modal.open)
+      if (modal.open && modal.dataset.view === "KUB Leaderboard")
         dialog(
           "KUB Leaderboard",
           "<p>Leaderboard is unavailable right now. Try again later.</p>",
@@ -564,7 +880,8 @@ async function handle(id: string) {
     return;
   }
   if (/^go[0-3]$/.test(id)) {
-    scene?.go(Number(id.slice(2)));
+    if (phase === "explore" && mode === "arcade")
+      scene?.go(Number(id.slice(2)));
     return;
   }
   if (id === "decision") {

@@ -51,3 +51,29 @@ Blockers
 Next task
 
 - Review the local title, a ten-day Arcade run and a friend challenge on a phone and desktop. Use playtest feedback to prioritize any further art or control refinements before considering a separately approved release.
+
+## Milestone 3 · Market clarity and onboarding
+
+Completed
+
+- Added a Breaking News introduction for every day, with existing signals, editorial context, distinct event colors, motion and optional audio. The current story stays above the city during exploration.
+- Added a dedicated Game Guide from the title and navigation, covering mechanics, controls, portfolio, ranks, challenges, score verification and simulation limits.
+- Added a skippable four-lesson first-time tutorial, local completion and replay from the guide.
+- Added immediate allocation previews and a daily result gate showing the action, realized market move, portfolio, cash and ARC changes. A confirmed decision is saved once; continuing reveals the next day. Reloading restores a pending result.
+- Preserved the engine, scenario data, Classic Mode, contract, ABI and wallet code. Updated desktop and mobile screenshots in [submission/v2-local/](submission/v2-local/).
+
+Tests
+
+- TypeScript and the Vite production build passed. Rollup reported a nonfatal dependency annotation warning.
+- Browser checks covered ten days, all action previews, duplicate confirmation, pending-result reload, tutorial completion and replay, guide navigation, Classic parity, challenge links, PNG cards and offline reload at 360px, 390px and 1280px.
+- Existing KUB, MetaMask, WalletConnect and picker wallet fixtures passed on a local in-memory chain. No live wallet transaction was requested.
+- The host returned HTTP 200 for the loopback review URL.
+
+Blockers
+
+- The production wallet warning remains unresolved and its investigation stays paused. V2 remains local, with score submission paused.
+- Local challenge links require access to the serving machine. A public release requires approval.
+
+Next task
+
+- Review the news, tutorial and daily result on desktop and phone. Collect playtest feedback before any separately approved release.

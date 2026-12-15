@@ -47,8 +47,24 @@ async function main() {
       const shot = async (name) => {
         if (capture) {
           await page.evaluate(() => window.scrollTo(0, 0));
-          await page.screenshot({ path: path.join(out, name + ".png"), fullPage: true });
+          await page.screenshot({
+            path: path.join(out, name + ".png"),
+            fullPage: true,
+          });
         }
+      };
+      const gate = (name) => page.locator('#modal[data-gate="' + name + '"]');
+      const enterNews = async () => {
+        await gate("news").waitFor();
+        assert.match(await gate("news").innerText(), /Market context/i);
+        await click("enter-city");
+      };
+      const finishDecision = async (last = false) => {
+        await click("decision");
+        await gate("result").waitFor();
+        assert.match(await gate("result").innerText(), /Portfolio/);
+        await click("next-day");
+        if (!last) await enterNews();
       };
       await page.goto(base);
       await page
@@ -56,7 +72,28 @@ async function main() {
         .waitFor();
       await page.waitForTimeout(350);
       if (width === 1280 || width === 390) await shot("title-" + width);
+      await click("guide");
+      await page.getByRole("heading", { name: "Game Guide" }).waitFor();
+      assert.equal(await page.locator(".guide-districts article").count(), 4);
+      if (width === 1280 || width === 390) await shot("guide-" + width);
+      await click("guide-back");
+      if (width === 1280) await click("motion");
       await click("start");
+      await gate("tutorial").waitFor();
+      if (width === 1280)
+        assert.equal(
+          await gate("tutorial").evaluate((el) =>
+            el.classList.contains("reduce"),
+          ),
+          true,
+        );
+      if (width === 1280 || width === 390) await shot("tutorial-" + width);
+      for (let i = 0; i < 4; i++) await click("lesson-next");
+      await gate("news").waitFor();
+      assert.doesNotMatch(await gate("news").innerText(), /\+14\.00%/);
+      if (width === 1280 || width === 390) await shot("breaking-news-" + width);
+      await enterNews();
+      if (width === 1280) await click("motion");
       assert.match(await page.locator(".neon-hud").innerText(), /01 \/ 10/);
       assert.equal(await page.locator(".destination").count(), 4);
       assert.equal(
@@ -90,8 +127,21 @@ async function main() {
         );
       }
       await click("talk");
-      await page.getByRole("heading", { name: "Street conversation" }).waitFor();
+      await page
+        .getByRole("heading", { name: "Street conversation" })
+        .waitFor();
       await click("close");
+      await click("guide");
+      await click("tutorial-replay");
+      await gate("tutorial").waitFor();
+      await click("lesson-skip");
+      await page.getByRole("heading", { name: "Game Guide" }).waitFor();
+      await click("guide-back");
+      assert.match(await page.locator(".neon-hud").innerText(), /01 \/ 10/);
+      assert.ok(
+        (await page.locator(".round-news").boundingBox()).y <
+          (await page.locator("#neon-scene").boundingBox()).y,
+      );
       assert.match(await page.locator(".neon-hud").innerText(), /01 \/ 10/);
       if (width === 1280 || width === 390) await shot("arcade-" + width);
       // Preview and cancel each destination without consuming a day.
@@ -109,7 +159,41 @@ async function main() {
       for (let i = 0; i < 10; i++) {
         await click("go3");
         await page.getByRole("heading", { name: "DeFi Farm" }).waitFor();
-        await click("decision");
+        if (i === 0 && width === 1280) {
+          // Repeated confirmation and a reload must retain exactly one decision.
+          await page.locator('[data-neon="decision"]').evaluate((b) => {
+            b.click();
+            b.click();
+          });
+          await gate("result").waitFor();
+          assert.match(await gate("result").innerText(), /\+\$10\.00/);
+          assert.match(await page.locator(".neon-hud").innerText(), /01 \/ 10/);
+          assert.match(await page.locator(".round-news").innerText(), /ETF fever/);
+          assert.match(
+            await gate("result").innerText(),
+            /\$1,000\.00 → \$1,010\.00/,
+          );
+          assert.equal(
+            await page.evaluate(
+              () =>
+                JSON.parse(localStorage.getItem("cs2.run")).decisions.length,
+            ),
+            1,
+          );
+          if (capture) await shot("daily-result-" + width);
+          await page.reload();
+          await click("resume");
+          await gate("result").waitFor();
+          await click("next-day");
+          await enterNews();
+        } else {
+          await click("decision");
+          await gate("result").waitFor();
+          if (i === 0 && width === 390 && capture)
+            await shot("daily-result-" + width);
+          await click("next-day");
+          if (i < 9) await enterNews();
+        }
       }
       await page.getByRole("heading", { name: /VICTORY/ }).waitFor();
       assert.match(await page.locator(".result-value").innerText(), /1,104.59/);
@@ -139,16 +223,18 @@ async function main() {
       await click("close");
       await page.goto(base + "?challenge=1&scenario=2&target=120000");
       await click("start");
+      await enterNews();
       for (let i = 0; i < 10; i++) {
         await click("go3");
         await page.getByRole("heading", { name: "DeFi Farm" }).waitFor();
-        await click("decision");
+        await finishDecision(i === 9);
       }
       assert.match(
         await page.locator(".challenge-note").innerText(),
         /Challenge defeat/,
       );
       await click("replay");
+      await enterNews();
       assert.match(await page.locator(".neon-hud").innerText(), /01 \/ 10/);
       await page.goto(base + "?challenge=1&scenario=99&target=120000");
       assert.match(
@@ -167,14 +253,17 @@ async function main() {
         const classicScore = await page.locator(".balance").innerText();
         await page.goto(base + "?challenge=1&scenario=1&target=120000");
         await click("start");
-        for (const a of choices) {
+        await enterNews();
+        for (const [i, a] of choices.entries()) {
           await click("go" + a);
           await page
             .getByRole("heading", {
-              name: ["Exchange", "Safe House", "Cash Out Station", "DeFi Farm"][a],
+              name: ["Exchange", "Safe House", "Cash Out Station", "DeFi Farm"][
+                a
+              ],
             })
             .waitFor();
-          await click("decision");
+          await finishDecision(i === 9);
         }
         assert.equal(
           (await page.locator(".result-value").innerText()).split(" ")[0],
@@ -192,9 +281,10 @@ async function main() {
       await ctx.setOffline(true);
       await page.goto(base + "?challenge=1&scenario=0&target=110459");
       await click("start");
+      await enterNews();
       await click("go3");
       await page.getByRole("heading", { name: "DeFi Farm" }).waitFor();
-      await click("decision");
+      await finishDecision();
       assert.match(await page.locator(".neon-hud").innerText(), /02 \/ 10/);
       assert.deepEqual(errors, []);
       await ctx.close();
