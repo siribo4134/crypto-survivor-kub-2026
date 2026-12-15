@@ -12,17 +12,27 @@ Deadline is 17:40 Bangkok time on 15 December 2026. Submit one entry per team.
 - [x] [Release security review](RELEASE_SECURITY_REVIEW.md). Wallet prompts and
   submissions are paused pending resolution of the reported warning.
 - [x] [AI build log](AI_BUILD_LOG.md) and [feature summary](SUBMISSION_SUMMARY.md).
-- [ ] Confirm production deployment and smoke results.
-- [ ] Add final production screenshots from `submission/production/`.
+- [x] Confirm production deployment and smoke results. Vercel reports Ready.
+- [x] Add final production screenshots from `submission/production/`.
 
 ## Public evidence
 
-- [ ] Confirm [public game](https://crypto-survivor-kub-2026.vercel.app) after release.
-- [ ] Confirm [public source](https://github.com/siribo4134/crypto-survivor-kub-2026) after push.
+- [x] Confirm [public game](https://crypto-survivor-kub-2026.vercel.app) after release.
+- [x] Confirm [public source](https://github.com/siribo4134/crypto-survivor-kub-2026) after push.
 - [x] Existing [KUB Mainnet contract](https://www.kubscan.com/address/0x4aC88757c07a4a3c84Bb2b24205a16f358Fcf18F).
 - [x] Existing [deployment receipt](https://www.kubscan.com/tx/0xfa5c2a78c6ef7ff9c29f57420cec2fae16fdcb11d623df387d6bf3abdea76335).
 - [ ] Hosted-game score transaction hash. Blocked by the unresolved wallet
   security warning. Do not request a transaction or bypass the warning.
+
+Production screenshots include [cover](submission/production/cover-16x9.png),
+[title](submission/production/title-desktop.png),
+[gameplay](submission/production/gameplay-desktop.png),
+[Breaking News](submission/production/breaking-news.png),
+[results](submission/production/results-desktop.png) and
+[mobile gameplay](submission/production/gameplay-mobile.png).
+
+## Remaining submission materials
+
 - [ ] KUB Developer Center project link from [registration](https://developers.kubchain.com/).
 - [ ] Demo video under three minutes and accessible link. Show guest gameplay,
   seeded challenge and historical contract evidence, with the verification pause disclosed.

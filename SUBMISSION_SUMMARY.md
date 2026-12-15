@@ -15,7 +15,7 @@ The game supports touch and keyboard play, offline practice and Classic Mode.
 
 ## Evidence and boundaries
 
-- **Implemented locally** · Random Market, seeded challenges, local achievements,
+- **Implemented in the public release** · Random Market, seeded challenges, local achievements,
   share cards, city exploration and the original Classic and KUB Ranked rules.
 - **Local and unverified** · Procedural scores and challenge targets. Simulated
   balances have no connection to wallet balances or real token prices.

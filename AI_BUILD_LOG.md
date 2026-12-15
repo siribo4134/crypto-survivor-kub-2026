@@ -43,3 +43,25 @@ Codex added a separate version-one procedural market with 60 event profiles, fou
 Codex updated the city interface, guide, tutorial, daily reports, local achievements and seeded challenges. Result cards use the KUB-inspired palette and identify local scores as unverified. The 10,000-seed balance report compares eight strategies and records event frequencies, drawdowns and conditional action results.
 
 Local tests covered the new market, browser flows, legacy modes, contract and wallet fixtures. No deployment, live wallet transaction, real transfer or paid service was initiated. Daily Challenge remains deferred for this milestone.
+
+## Final release · 15 December 2026
+
+Codex froze the approved Neon City gameplay and design, ran the release checks and
+published the source to GitHub main. The release pauses new wallet requests while
+the reported security warning remains unresolved. The adapter is preserved for
+isolated fixture tests. No security warning was bypassed and no blockchain
+transaction was initiated.
+
+Vercel production deployment `dpl_9RuTWyUbV3wdAvM4ApNFLVURNEk1` is Ready at
+https://crypto-survivor-kub-2026.vercel.app from source commit `879702e`.
+Production browser smoke tests completed ten-day desktop and mobile runs, guide
+and tutorial navigation, share card download, production-origin challenge links,
+Classic and Ranked play, the security notice and offline reload. The existing
+cache was replaced by the new version. Screenshots are in `submission/production/`.
+
+TypeScript and production builds, contract tests, wallet fixtures, browser tests
+and market tests passed. The 10,000-seed balance report covers 80,000 strategy
+runs and 100,000 market days. A read-only Mainnet check returned chain ID 96,
+contract version 1 and runtime bytecode matching the Istanbul artifact. No
+contract was changed or redeployed. The existing deployment receipt is recorded
+in `MAINNET_VERIFICATION.md`. New hosted score verification remains paused.
