@@ -1,5 +1,7 @@
 # CRYPTO SURVIVOR
 
+Portions © 2025 Reown, Inc. All Rights Reserved. WalletConnect and Reown license agreements and dependency notices are included in [third-party notices](public/third-party-licenses.txt). See [the license audit](LICENSE_AUDIT.md).
+
 **Can you survive the crypto market?** Read the wire, choose a position, and take $1,000 through ten simulated market rounds. A wallet is optional. Game rules, art, charts and audio run in the browser. After one online visit to the production build, a service worker caches practice play for offline reloads.
 
 ## Play locally
