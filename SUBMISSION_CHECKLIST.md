@@ -13,9 +13,9 @@ Deadline 17:40 Bangkok time on 15 December 2026. One entry per team. The [offici
 
 ## External evidence
 
-- [ ] Public playable HTTPS URL
-- [ ] Public source repository URL, after publication approval
-- [ ] Mainnet contract address and verified source
+- [x] Public playable HTTPS URL · https://crypto-survivor-kub-2026.vercel.app
+- [x] Public source repository URL · https://github.com/siribo4134/crypto-survivor-kub-2026
+- [x] Mainnet contract address and verified source · https://www.kubscan.com/address/0x4aC88757c07a4a3c84Bb2b24205a16f358Fcf18F
 - [ ] Successful game transaction hash from the hosted game
 - [ ] KUB Developer Center project link from [registration](https://developers.kubchain.com/)
 - [ ] Demo video link
