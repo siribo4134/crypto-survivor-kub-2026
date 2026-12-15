@@ -24,6 +24,8 @@ The user-provided production screenshot shows MetaMask connected to the site and
 
 `pnpm run test:wallets` exercises KUB Wallet smart-account forwarding, MetaMask EOA submission, WalletConnect adapter configuration and session behavior, and wallet selection independently using local fixtures. The WalletConnect fixture replaces the relay adapter, so it does not verify a real relay or physical pairing. `pnpm run test:ui` covers guest practice and offline play without a wallet.
 
+The production URL passed guest play at 390px and 1280px. The production wallet picker also passed a read-only browser smoke test with simulated EIP-6963 announcements, showing KUB Wallet first and offering WalletConnect and MetaMask. No wallet was contacted by that test. Repeat it with `node tests/public-wallet-picker.cjs https://crypto-survivor-kub-2026.vercel.app`.
+
 The authorized combined gas budget is 0.1 KUB. The remaining budget is 0.08273638 KUB. Record each receipt's gas used and effective gas price and calculate the total before confirming the score transaction. Review the wallet's final fee estimate for smart-account overhead.
 
 Run `node scripts/verify-mainnet.cjs <deployment-hash> [score-hash] [decision-bytes]` for read-only verification. The default decisions are ten Farm actions.
