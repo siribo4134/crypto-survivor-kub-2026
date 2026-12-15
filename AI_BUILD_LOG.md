@@ -27,3 +27,5 @@ Codex added direct MetaMask extension discovery and a wallet picker that keeps K
 ## Neon City V2 · local development
 
 Codex began a separate local branch using the existing deterministic engine and Classic Mode. The city uses original procedural pixel art, animated rain, pedestrians, neon storefronts and a courier sprite. The V2 result and challenge flows label local scores as unverified. The unresolved wallet warning is documented in `V2_IMPLEMENTATION.md` and its investigation remains paused. No V2 deployment or contract change is authorized.
+
+Codex refined the four storefront silhouettes, added a mobile camera framing mode, event-specific city effects, original synthesized ambient notes, local dialogue and profit/loss feedback. Browser fixtures exercise movement, action cancellation and confirmation, challenge links, PNG cards, Classic score parity and offline reload. The existing contract and wallet fixture suites remain separate from live transactions. The original asset sources and licensing position are recorded in `NEON_ASSET_LICENSES.md`.
