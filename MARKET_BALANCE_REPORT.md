@@ -136,7 +136,7 @@ Same starting allocation and units. These conditional averages illustrate why th
 
 Buy and hold carry price risk. Sell and exit start with zero KUB, so blind versions keep USDT idle. Farm uses available USDT and preserves KUB exposure. Trading costs are 0.30% of the traded amount, rounded down to cents. DeFi has positive and negative outcomes, with risk adjusted by regime and event.
 
-The initial risk-aware policy sold in every high-volatility day and had a lower mean than constant farming. We revised the policy to buy selectively on bullish signals in Bull or Sideways regimes and hold existing Bull exposure when appropriate. Constant farming remains a strong benchmark, especially for win rate and variance tradeoffs. Its exploit and depeg losses remain material. Market outcomes can reverse any headline.
+In preliminary runs, the initial risk-aware policy sold existing exposure on high-volatility days and had a lower mean than constant farming. We revised the policy to buy selectively on bullish signals in Bull or Sideways regimes and hold existing Bull exposure when appropriate. Constant farming remains a strong benchmark, especially for win rate and variance tradeoffs. Its exploit and depeg losses remain material. Market outcomes can reverse any headline.
 
 News-aware uses only displayed sentiment. Risk-aware uses displayed sentiment, regime, volatility and DeFi risk. Neither reads realized returns or future days. Drawdown measures the largest peak-to-trough portfolio decline in each run. The random strategy uses a separate deterministic draw.
 

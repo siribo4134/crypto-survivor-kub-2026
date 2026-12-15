@@ -1,0 +1,302 @@
+/* KUB-inspired edition. Building colors and crash signals remain distinct. */
+body.kub-edition {
+  --nc-bg: #0c1411;
+  --nc-panel: #14231d;
+  --nc-border: #294337;
+  --nc-ink: #effff5;
+  --nc-muted: #a8c3b2;
+  --nc-green: #00c878;
+  --nc-cyan: #85ffc1;
+  --nc-purple: #b9a1ff;
+  background: radial-gradient(ellipse at 75% 0%, #15392a 0%, #0c1411 55%);
+  color: var(--nc-ink);
+}
+.kub-edition .neon-logo b {
+  color: #85ffc1;
+}
+.kub-edition .neon-hero,
+.kub-edition .guide-hero {
+  border-color: #315a43;
+  background: #10241a;
+}
+.kub-edition .hero-shade {
+  background: linear-gradient(
+    90deg,
+    #0c1411fa 0%,
+    #0c1411d9 34%,
+    #0c141144 67%,
+    transparent 100%
+  );
+}
+.kub-edition .neon-hero h1 span {
+  text-shadow: 0 0 25px #00c87855;
+}
+.kub-edition .neon-tag,
+.kub-edition .city-help {
+  color: #c4ddcc;
+}
+.kub-edition .neon-hud,
+.kub-edition .city-controls,
+.kub-edition .guide-grid > section,
+.kub-edition .result-tools {
+  background: #14231d;
+  border-color: #294337;
+}
+.kub-edition .quiet,
+.kub-edition #modal .quiet {
+  background: #15251e;
+  border-color: #31503d;
+  color: #d5eadd;
+}
+.kub-edition .quiet:hover,
+.kub-edition #modal .quiet:hover {
+  background: #20392a;
+  border-color: #00c878;
+}
+.kub-edition .bright,
+.kub-edition #modal .bright {
+  background: #00c878;
+  border-color: #00c878;
+  color: #071b11;
+}
+.kub-edition .bright:hover,
+.kub-edition #modal .bright:hover {
+  background: #85ffc1;
+}
+.kub-edition #modal {
+  background: #14231d;
+  border-color: #35533f;
+  color: #effff5;
+}
+.kub-edition #modal p {
+  color: #c1d7c8;
+}
+.kub-edition .daily-table,
+.kub-edition .daily-table > div {
+  border-color: #294337;
+}
+.kub-edition .market-context {
+  background: #1b3226;
+  border-color: #00c878;
+}
+.kub-edition .market-context b {
+  color: #85ffc1;
+}
+.kub-edition .market-context p {
+  color: #c1d7c8;
+}
+.kub-edition .positive {
+  color: #85ffc1;
+}
+.kub-edition .negative {
+  color: #ff7186;
+}
+.kub-edition .destination {
+  background: #17271f;
+  border-color: #31503d;
+  border-top-color: var(--district);
+}
+.kub-edition .round-news {
+  --signal: #85ffc1;
+  --signal-bg: #173626;
+  background: linear-gradient(110deg, var(--signal-bg), #14231d 70%);
+}
+.kub-edition .bullish {
+  --signal: #85ffc1;
+  --signal-bg: #173626;
+}
+.kub-edition .bearish {
+  --signal: #ff7186;
+  --signal-bg: #422334;
+}
+.kub-edition .mixed {
+  --signal: #b9a1ff;
+  --signal-bg: #302747;
+}
+.kub-news-head {
+  --signal: #85ffc1;
+  border: 1px solid var(--signal);
+  border-left: 4px solid var(--signal);
+  border-radius: 8px;
+  padding: 14px;
+  margin-top: 14px;
+  background: #193125;
+}
+.kub-news-head.bearish {
+  --signal: #ff7186;
+  background: #35212a;
+}
+.kub-news-head.mixed {
+  --signal: #b9a1ff;
+  background: #28243a;
+}
+.kub-news-head h3 {
+  margin: 4px 0;
+  font-size: clamp(24px, 4vw, 36px);
+}
+.kub-news-head h3 span {
+  color: var(--signal);
+}
+.kub-modes {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin: 14px 0;
+}
+.kub-modes article,
+.kub-modes > div {
+  padding: 16px;
+  background: #14231d;
+  border: 1px solid #294337;
+  border-radius: 9px;
+}
+.kub-modes b {
+  color: #85ffc1;
+}
+.kub-modes p,
+.kub-disclaimer {
+  color: #a8c3b2;
+  line-height: 1.5;
+}
+.kub-modes a {
+  color: #85ffc1;
+  font-weight: 700;
+}
+.kub-disclaimer {
+  font-size: 13px;
+}
+.kub-link {
+  color: #85ffc1;
+  font-weight: 700;
+}
+.kub-achievements {
+  margin: 14px 0;
+  padding: 16px;
+  border: 1px solid #294337;
+  border-radius: 9px;
+  background: #14231d;
+}
+.kub-achievements h2 {
+  margin: 0 0 10px;
+  font-size: 19px;
+}
+.kub-achievements .badge {
+  padding: 6px 9px;
+  border: 1px solid #31503d;
+  border-radius: 5px;
+  color: #a8c3b2;
+  font: 700 11px var(--mono);
+}
+.kub-achievements .earned {
+  color: #85ffc1;
+  border-color: #00c878;
+}
+.kub-lesson-art {
+  padding: 22px 12px;
+  margin: 12px 0;
+  text-align: center;
+  font: 700 19px var(--mono);
+  color: #85ffc1;
+  background: #1b3226;
+  border: 1px solid #315a43;
+  border-radius: 6px;
+}
+.kub-edition .city-frame {
+  border-color: #315a43;
+}
+.kub-market-strip {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 14px;
+  margin-bottom: 10px;
+  border: 1px solid #294337;
+  background: #14231d;
+  border-radius: 8px;
+}
+.kub-market-strip > div {
+  display: grid;
+  gap: 3px;
+}
+.kub-market-strip small {
+  color: #a8c3b2;
+  font: 700 10px var(--mono);
+  letter-spacing: 0.08em;
+}
+.kub-market-strip b {
+  color: #effff5;
+  font-size: 18px;
+}
+.kub-market-strip svg {
+  width: min(38%, 160px);
+  height: 36px;
+  color: #00c878;
+}
+.kub-edition .regime-bear .city-frame {
+  border-color: #d95e78;
+}
+.kub-edition .regime-chaos .city-frame {
+  border-color: #b48aff;
+}
+.kub-edition .regime-sideways .city-frame {
+  border-color: #6e96bb;
+}
+.kub-edition .city-caption span:first-child {
+  color: #85ffc1;
+}
+.kub-edition .regime-bear .city-caption span:first-child {
+  color: #ff7186;
+}
+.kub-edition .regime-chaos .city-caption span:first-child {
+  color: #c29bff;
+}
+.kub-edition #card-preview canvas {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border-radius: 6px;
+}
+.kub-edition .daily-table > div {
+  flex-wrap: wrap;
+}
+.kub-edition .guide-hero p:not(.neon-kicker),
+.kub-edition .guide-grid p {
+  color: #c1d7c8;
+}
+@media (max-width: 850px) {
+  .kub-modes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 600px) {
+  .kub-edition .hero-shade {
+    background: linear-gradient(
+      0deg,
+      #0c1411 0%,
+      #0c1411 43%,
+      #0c141188 55%,
+      transparent 72%
+    );
+  }
+  .kub-modes article,
+  .kub-modes > div {
+    padding: 11px;
+  }
+  .kub-modes p {
+    font-size: 13px;
+  }
+  .kub-edition .round-news .sentiment-tag {
+    --signal: #85ffc1;
+  }
+  .kub-edition .round-news.bearish .sentiment-tag {
+    --signal: #ff7186;
+  }
+  .kub-edition .round-news.mixed .sentiment-tag {
+    --signal: #b9a1ff;
+  }
+  .kub-edition #modal[data-gate] {
+    width: 94vw;
+    max-height: 90dvh;
+  }
+}

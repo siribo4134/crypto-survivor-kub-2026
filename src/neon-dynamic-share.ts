@@ -68,7 +68,7 @@ export function dynamicCard(score: number, mode: string) {
   c.fillStyle = "#f1fff7";
   c.font = "bold 46px sans-serif";
   c.fillText("CRYPTO SURVIVOR: NEON CITY", 54, 151);
-  c.fillStyle = "#85ffc1";
+  c.fillStyle = score >= 100000 ? "#85ffc1" : "#ff7186";
   c.font = "bold 65px sans-serif";
   c.fillText(units(score), 52, 246);
   c.fillStyle = "#f1fff7";

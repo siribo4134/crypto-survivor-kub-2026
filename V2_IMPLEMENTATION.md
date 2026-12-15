@@ -1,5 +1,8 @@
 # Neon City implementation and verification
 
+The current KUB Edition architecture, procedural rules and test commands are
+documented in [KUB_EDITION_IMPLEMENTATION.md](KUB_EDITION_IMPLEMENTATION.md).
+
 ## Baseline and safety
 
 V1 was checkpointed at `5bbd6d0` with the local tag `v1-neon-city-baseline`. V2 work stays on `feature/neon-city`. The existing Mainnet contract, ABI and wallet integration remain unchanged. Classic Mode remains available locally.

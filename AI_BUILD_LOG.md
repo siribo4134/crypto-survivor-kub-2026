@@ -35,3 +35,11 @@ Codex refined the four storefront silhouettes, added a mobile camera framing mod
 Codex implemented daily Breaking News, a dedicated Game Guide, a locally saved and replayable tutorial, immediate allocation previews and a daily result gate. The new explanations derive allocations and outcomes from the existing integer engine. Editorial context is separate from the scenario returns. Event colors, visual cues and optional audio respect the existing motion and mute settings.
 
 The production build and TypeScript checks passed. Local browser tests at 360px, 390px and 1280px covered the ten-day loop, duplicate confirmation and reload recovery, tutorial and guide navigation, Classic score parity, challenges, card downloads and offline play. The existing wallet fixture suite passed against a local in-memory chain. Screenshots are in `submission/v2-local/`. No contract changes, public deployments or live wallet transactions were made.
+
+## Neon City · KUB Edition
+
+Codex added a separate version-one procedural market with 60 event profiles, four regimes and six DeFi outcomes. The implementation uses four-word seeded streams, integer allocations and independent daily market and DeFi draws. The original engine, contract and ABI remain unchanged.
+
+Codex updated the city interface, guide, tutorial, daily reports, local achievements and seeded challenges. Result cards use the KUB-inspired palette and identify local scores as unverified. The 10,000-seed balance report compares eight strategies and records event frequencies, drawdowns and conditional action results.
+
+Local tests covered the new market, browser flows, legacy modes, contract and wallet fixtures. No deployment, live wallet transaction, real transfer or paid service was initiated. Daily Challenge remains deferred for this milestone.

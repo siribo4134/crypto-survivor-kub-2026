@@ -19,6 +19,9 @@
     "capture": "node scripts/capture.cjs",
     "test:ui": "node tests/browser.cjs",
     "test:neon": "node tests/neon.cjs",
+    "test:market": "node tests/kub-market.mjs",
+    "test:kub": "node tests/kub-browser.cjs",
+    "balance": "node scripts/market-balance.mjs",
     "serve:neon": "node scripts/serve-neon-local.mjs",
     "deploy:wallet": "node scripts/deploy.cjs"
   },

@@ -66,7 +66,7 @@ async function main() {
         await click("next-day");
         if (!last) await enterNews();
       };
-      await page.goto(base);
+      await page.goto(base + "?mode=legacy");
       await page
         .getByRole("heading", { name: /CRYPTO.*SURVIVOR.*NEON CITY/ })
         .waitFor();

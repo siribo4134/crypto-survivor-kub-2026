@@ -15,7 +15,7 @@ const context = [
   "A snapshot is a record of balances at a point in time. Rumors can attract speculative activity.",
   "Leverage can amplify price moves when positions are liquidated. Thin liquidity can increase uncertainty.",
   "A relief rally follows selling pressure. Watch the balance of bids and offers in the signal.",
-  "A narrow trading range can leave cash yield and exposure behaving differently.",
+  "A narrow trading range can leave USDT yield and exposure behaving differently.",
   "Broad participation can lift trading activity. Strong volume does not guarantee a direction.",
   "A treasury movement can raise questions about liquidity and counterparty risk.",
   "Short positions may need to buy back assets quickly. Crowded positioning can make markets volatile.",
@@ -34,10 +34,10 @@ export const eventSymbols = [
   "◉",
 ] as const;
 export const mechanics = [
-  "Buy invests half of your available cash in ARC.",
-  "Hold keeps cash and ARC positions unchanged before the market moves.",
-  "Sell converts half of your current ARC exposure into cash.",
-  "Farm converts all ARC to cash at a 2% conversion cost, then earns 1% on the resulting cash.",
+  "Buy invests half of your available USDT in KUB.",
+  "Hold keeps USDT and KUB positions unchanged before the market moves.",
+  "Sell converts half of your current KUB exposure into USDT.",
+  "Farm converts all KUB to USDT at a 2% conversion cost, then earns 1% on the resulting USDT.",
 ] as const;
 export function newsFor(scenario: number, day: number) {
   const index = orders[scenario][day];

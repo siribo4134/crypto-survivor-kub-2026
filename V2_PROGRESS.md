@@ -77,3 +77,31 @@ Blockers
 Next task
 
 - Review the news, tutorial and daily result on desktop and phone. Collect playtest feedback before any separately approved release.
+
+## Milestone 4 · Neon City KUB Edition
+
+Completed
+
+- Added a separate versioned procedural market with 60 event profiles, four changing regimes, six DeFi outcomes and independent seeded streams.
+- Added simulated KUB/USDT allocation, half and full exits, trading fees and USDT-only farming that preserves KUB exposure.
+- Made Random Market the default. Seeded Friends Challenge, local achievements, result cards, sharing, news, tutorial and guide use the new rules.
+- Preserved the legacy KUB Ranked and Classic rules, contract, ABI and wallet integrations. Procedural results have no on-chain submission path.
+- Applied emerald styling to the existing city and added regime lighting and billboards. Daily Challenge and additional cosmetic effects are deferred.
+- Recorded 10,000 seeds and 80,000 strategy runs in [MARKET_BALANCE_REPORT.md](MARKET_BALANCE_REPORT.md). Implementation details are in [KUB_EDITION_IMPLEMENTATION.md](KUB_EDITION_IMPLEMENTATION.md).
+
+Balance findings
+
+- Always Farm averaged 1,036.07 USDT and finished above starting capital in 70.56% of runs. Risk-aware averaged 1,027.52 USDT with a 77.04% win rate and lower 95th-percentile drawdown.
+- Conditional action comparisons show buying can lead in bullish high-volatility signals, while exiting can protect capital in bearish conditions. Farming remains a strong benchmark with depeg and exploit risk.
+
+Verification
+
+- The market tests cover the version-one fingerprint, all event profiles, regimes and DeFi outcomes, allocation rules and challenge validation.
+- TypeScript, production build, legacy city and Classic browser regressions, the three contract tests and the local wallet fixture suite passed.
+- KUB Edition browser coverage includes the ten-day loop, tutorial replay, result recovery, challenge links, card downloads, offline use and ranked scoring at 360px, 390px and 1280px. Fresh screenshots are in [submission/kub-local/](submission/kub-local/).
+
+Blockers and next task
+
+- No public release has been approved. Review the local game and balance report before deciding on release.
+- Daily Challenge is deferred. Client-side seeds and targets are inspectable and unverified.
+- The previous wallet warning investigation remains paused. No contract deployment or live transaction was initiated.

@@ -291,7 +291,7 @@ function showNews() {
       "<h4>" +
       event[1] +
       "</h4><p>" +
-      event[2] +
+      event[2].replace(/\bARC\b/g, "KUB") +
       "</p>" +
       '<div class="market-context"><b>Market context</b><p>' +
       news.context +
@@ -337,22 +337,22 @@ function showDaily() {
       " → " +
       money(r.current) +
       "</b></div>" +
-      "<div><span>Cash</span><b>" +
+      "<div><span>USDT</span><b>" +
       money(r.before.cash) +
       " → " +
       money(r.after.cash) +
       "</b></div>" +
-      "<div><span>ARC exposure</span><b>" +
+      "<div><span>KUB exposure</span><b>" +
       money(r.before.risk) +
       " → " +
       money(r.after.risk) +
       "</b></div></div>" +
-      '<div class="market-context"><b>Market outcome · ARC ' +
+      '<div class="market-context"><b>Market outcome · KUB ' +
       percent(r.news.event[4]) +
       "</b>" +
-      "<p>After the action, market repricing changed your ARC exposure by " +
+      "<p>After the action, market repricing changed your KUB exposure by " +
       signed(impact) +
-      ". Cash changed by " +
+      ". USDT changed by " +
       signed(r.immediate.cash - r.before.cash) +
       " during allocation.</p></div>" +
       '<div class="neon-buttons">' +
@@ -422,12 +422,12 @@ function preview(i: number) {
       " · ACTION PREVIEW</p><p>" +
       mechanics[i] +
       "</p>" +
-      '<div class="daily-table"><div><span>Cash after action</span><b>' +
+      '<div class="daily-table"><div><span>USDT after action</span><b>' +
       money(before.cash) +
       " → " +
       money(immediate.cash) +
       "</b></div>" +
-      "<div><span>ARC after action</span><b>" +
+      "<div><span>KUB after action</span><b>" +
       money(before.risk) +
       " → " +
       money(immediate.risk) +
@@ -521,7 +521,7 @@ function arcadeMarkup() {
     '">' +
     roi(value) +
     "</b></div>" +
-    "<div><small>CASH / ARC</small><b>" +
+    "<div><small>USDT / KUB</small><b>" +
     money(p.cash) +
     " / " +
     money(p.risk) +
@@ -543,7 +543,7 @@ function arcadeMarkup() {
     " <span>" +
     event[1] +
     "</span></h2><p>" +
-    event[2] +
+    event[2].replace(/\bARC\b/g, "KUB") +
     '</p></div><span class="sentiment-tag">' +
     mood +
     "</span></section>" +
@@ -600,11 +600,11 @@ function guideMarkup() {
           "</p></article>",
       )
       .join("") +
-    "</div><p>Allocation and yield use integer cents and round down. The market then reprices remaining ARC exposure. Confirming an action advances exactly one day.</p></section>" +
+    "</div><p>Allocation and yield use integer cents and round down. The market then reprices remaining KUB exposure. Confirming an action advances exactly one day.</p></section>" +
     '<section><p class="neon-kicker">04 / CONTROLS</p><h2>Move and confirm</h2>' +
     "<p>Use WASD or arrow keys on desktop. On touch screens, tap the street or choose a destination. Enter a building to preview an action. Cancel to keep exploring or confirm to advance.</p></section>" +
     '<section><p class="neon-kicker">05 / PORTFOLIO</p><h2>Read your balance</h2>' +
-    "<p>Cash is simulated stable cash. ARC exposure is the current value of your market position. Portfolio value is cash plus ARC exposure. ROI is the change from $1,000 divided by $1,000, expressed as a percentage.</p></section>" +
+    "<p>USDT is simulated stable cash. KUB exposure is the current value of your market position. Portfolio value is USDT plus KUB exposure. ROI is the change from $1,000 divided by $1,000, expressed as a percentage.</p></section>" +
     '<section><p class="neon-kicker">06 / PROGRESSION</p><h2>Ranks and achievements</h2>' +
     "<p>Bag holder is below $1,000. Survivor starts at $1,000, Cycle rider at $1,200 and Market legend at $1,500. Local scenario stamps and return milestones accumulate across completed runs.</p></section>" +
     '<section><p class="neon-kicker">07 / FRIENDS</p><h2>Challenge and share</h2>' +

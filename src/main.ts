@@ -13,16 +13,18 @@ import { skyline, plot, candles } from "./graphics.ts";
 import type { Proof } from "./wallet.ts";
 const app = document.querySelector<HTMLElement>("#app")!,
   modal = document.querySelector<HTMLDialogElement>("#modal")!;
+const ranked = new URLSearchParams(location.search).get("mode") === "ranked";
+const storagePrefix = ranked ? "cs-ranked." : "cs1.";
 const read = (key: string) => {
   try {
-    return JSON.parse(localStorage.getItem("cs1." + key) || "null");
+    return JSON.parse(localStorage.getItem(storagePrefix + key) || "null");
   } catch {
     return null;
   }
 };
 const save = (key: string, value: unknown) => {
   try {
-    localStorage.setItem("cs1." + key, JSON.stringify(value));
+    localStorage.setItem(storagePrefix + key, JSON.stringify(value));
   } catch {
     /* Practice remains playable. */
   }
@@ -66,10 +68,10 @@ const btn = (id: string, label: string, cls = "") =>
   label +
   "</button>";
 const labels = [
-  "Invest ½ of cash",
+  "Invest ½ of USDT",
   "Keep positions",
-  "Exit ½ of ARC",
-  "Exit ARC · earn 1%",
+  "Exit ½ of KUB",
+  "Exit KUB · earn 1%",
 ];
 const symbols = ["↗", "Ⅱ", "↘", "✣"];
 function tone(a: number) {
@@ -125,14 +127,14 @@ function render(animate = false) {
     profit = value - 100000;
   const previous = n ? tape[orders[scenario][n - 1]] : null,
     news = tape[orders[scenario][Math.min(n, 9)]];
-  app.innerHTML = `<header><div class="bar wrap"><div class="brand"><i class="brandmark">ϟ</i> SURVIVOR<span>/</span>ARCADE</div><nav><a class="classic-return" href="./">Neon City</a>${btn("rules", "How to play")}${btn("sound", muted ? "Sound off" : "Sound on", "sound")}${btn("wallet", connected ? short(connected) : "Connect wallet", "wallet")}</nav></div></header>
- <div class="wrap"><section class="hero"><div><span class="eyebrow"><b class="dot"></b> MARKET SIMULATOR</span><h1>CRYPTO <em>SURVIVOR</em></h1><p>Can you survive the crypto market?</p></div><canvas id="city" aria-label="Original pixel art of a moonlit trading district"></canvas></section>
+  app.innerHTML = `<header><div class="bar wrap"><div class="brand"><i class="brandmark">ϟ</i> SURVIVOR<span>/</span>${ranked ? "KUB RANKED" : "CLASSIC"}</div><nav><a class="classic-return" href="./">Neon City</a><a class="classic-return" href="${ranked ? "?mode=classic" : "?mode=ranked"}">${ranked ? "Classic Mode" : "KUB Ranked"}</a>${btn("rules", "How to play")}${btn("sound", muted ? "Sound off" : "Sound on", "sound")}${btn("wallet", connected ? short(connected) : "Connect wallet", "wallet")}</nav></div></header>
+ <div class="wrap"><section class="hero"><div><span class="eyebrow"><b class="dot"></b> ${ranked ? "KUB RANKED / LEGACY RULES" : "CLASSIC / LEGACY RULES"}</span><h1>CRYPTO <em>SURVIVOR</em></h1><p>Survive the Market. Master the Chaos. Beat Your Friends.</p></div><canvas id="city" aria-label="Original pixel art of a moonlit trading district"></canvas></section>
  <div class="session"><strong><b class="dot"></b> ${done ? "SESSION CLOSED" : "PRACTICE SESSION"}</strong><span>V1 / ${scenarios[scenario]}</span><div class="roundtrack" aria-hidden="true">${Array.from({ length: 10 }, (_, i) => '<i class="' + (i < n ? "lit" : i === n ? "now" : "") + '"></i>').join("")}</div><strong>ROUND ${String(Math.min(n + 1, 10)).padStart(2, "0")} / 10</strong></div>
- <div class="grid"><div class="left"><section class="panel market"><div class="panelhead"><span class="eyebrow">MARKET TERMINAL</span><span class="chip">SIMULATED</span></div><div class="pair"><i class="coin">Λ</i><div><h2>ARC <small>/ USD</small></h2><span class="sub">Arcade Index</span></div><div class="price"><b>${money(p.price)}</b><small class="${previous && previous[4] < 0 ? "down" : "up"}">${previous ? (previous[4] > 0 ? "+" : "") + previous[4] / 100 + "% last round" : "Opening price"}</small></div></div><canvas id="price" aria-label="ARC candlestick price history"></canvas><div class="axis"><span>MARKET OPEN</span><span>ROUND ${String(n).padStart(2, "0")}</span></div></section>
- <section class="panel news"><div class="panelhead"><span class="eyebrow">⌁ &nbsp; MARKET WIRE</span><span class="sent">${done ? "CLOSING BELL" : news[3].toUpperCase()}</span></div><h2>${done ? "The market has closed" : news[1]}</h2><p>${done ? "Review your run or take on the next market scenario." : news[2]}</p></section></div>
- <div class="right"><section class="panel portfolio"><div class="panelhead"><span class="eyebrow">YOUR PORTFOLIO</span><span class="chip">LOCAL</span></div><strong class="balance">${money(value)}</strong><span class="${profit < 0 ? "down" : "up"} mono">${profit >= 0 ? "+" : "−"}${money(Math.abs(profit))} · ${(profit / 1000).toFixed(2)}% return</span><canvas id="curve" aria-label="Local portfolio value by round"></canvas><div class="stat"><span><i></i>Stable cash</span><b>${money(p.cash)}</b></div><div class="stat"><span><i></i>ARC exposure</span><b>${money(p.risk)}</b></div></section>
+ <div class="grid"><div class="left"><section class="panel market"><div class="panelhead"><span class="eyebrow">MARKET TERMINAL</span><span class="chip">SIMULATED</span></div><div class="pair"><i class="coin">Λ</i><div><h2>KUB <small>/ USDT</small></h2><span class="sub">Arcade Index</span></div><div class="price"><b>${money(p.price)}</b><small class="${previous && previous[4] < 0 ? "down" : "up"}">${previous ? (previous[4] > 0 ? "+" : "") + previous[4] / 100 + "% last round" : "Opening price"}</small></div></div><canvas id="price" aria-label="KUB candlestick price history"></canvas><div class="axis"><span>MARKET OPEN</span><span>ROUND ${String(n).padStart(2, "0")}</span></div></section>
+ <section class="panel news"><div class="panelhead"><span class="eyebrow">⌁ &nbsp; MARKET WIRE</span><span class="sent">${done ? "CLOSING BELL" : news[3].toUpperCase()}</span></div><h2>${done ? "The market has closed" : news[1]}</h2><p>${done ? "Review your run or take on the next market scenario." : news[2].replace(/\bARC\b/g, "KUB")}</p></section></div>
+ <div class="right"><section class="panel portfolio"><div class="panelhead"><span class="eyebrow">YOUR PORTFOLIO</span><span class="chip">LOCAL</span></div><strong class="balance">${money(value)}</strong><span class="${profit < 0 ? "down" : "up"} mono">${profit >= 0 ? "+" : "−"}${money(Math.abs(profit))} · ${(profit / 1000).toFixed(2)}% return</span><canvas id="curve" aria-label="Local portfolio value by round"></canvas><div class="stat"><span><i></i>Available USDT</span><b>${money(p.cash)}</b></div><div class="stat"><span><i></i>KUB exposure</span><b>${money(p.risk)}</b></div></section>
  <section class="panel controls"><div class="panelhead"><span class="eyebrow">${done ? "RUN RESULTS" : "DECISION DESK"}</span><span class="sub">${done ? "Local practice" : "Pick one"}</span></div>${done ? `<h2>${tier(value)}</h2><p>Final score <b>${money(value)}</b></p><p>Practice best <b>${money(Math.max(value, Number(read("best")) || 0))}</b></p>${btn("replay", "Play again →", "primary")}${btn("submit", proof ? "View confirmed score" : busy ? "Checking settlement…" : "Verify score on KUB", "wide")}` : `<div class="actions">${actions.map((name, i) => btn("a" + i, '<span class="symbol">' + symbols[i] + "</span><b>" + name + "</b><small>" + labels[i] + "</small>", "action a" + i)).join("")}</div>`}</section></div></div>
- <div class="lower"><div><b class="eyebrow">TRADE LOG</b><span>${previous ? actions[decisions[n - 1]] + " · " + previous[0] + " · ARC " + (previous[4] > 0 ? "+" : "") + previous[4] / 100 + "%" : "Opening balance credited · " + money(100000)}</span></div>${btn("history", "Run history ↗")}</div>
+ <div class="lower"><div><b class="eyebrow">TRADE LOG</b><span>${previous ? actions[decisions[n - 1]] + " · " + previous[0] + " · KUB " + (previous[4] > 0 ? "+" : "") + previous[4] / 100 + "%" : "Opening balance credited · " + money(100000)}</span></div>${btn("history", "Run history ↗")}</div>
  <footer><span>CRYPTO SURVIVOR &nbsp; / &nbsp; V1.0</span><a href="/third-party-licenses.txt" target="_blank" rel="noopener">Third-party notices</a>${btn("board", "KUB leaderboard ↗")}</footer><p id="status" role="status"></p></div>`;
   app.querySelector<HTMLElement>("#status")!.textContent = status;
   skyline(document.querySelector("#city")!);
@@ -182,7 +184,7 @@ async function handle(id: string) {
   if (id === "rules") {
     dialog(
       "How to survive",
-      "<p>Start with $1,000 in simulated cash. Read each signal, then choose one action before ARC moves. Your score is cash plus the marked value of ARC after ten rounds.</p><ul><li><b>Buy</b> moves half your cash into ARC.</li><li><b>Hold</b> carries your positions forward.</li><li><b>Sell</b> moves half your ARC into cash.</li><li><b>Farm</b> exits all ARC at a 2% conversion cost, then earns 1% on your stable cash.</li></ul><p>Survivor starts at $1,000, Cycle rider at $1,200 and Market legend at $1,500. Replay cycles through three V1 scenarios.</p>",
+      "<p>Start with $1,000 in simulated USDT. Read each signal, then choose one action before KUB moves. Your score is USDT plus the marked value of KUB after ten rounds.</p><ul><li><b>Buy</b> moves half your USDT into KUB.</li><li><b>Hold</b> carries your positions forward.</li><li><b>Sell</b> moves half your KUB into USDT.</li><li><b>Farm</b> exits all KUB at a 2% conversion cost, then earns 1% on your USDT.</li></ul><p>Survivor starts at $1,000, Cycle rider at $1,200 and Market legend at $1,500. Replay cycles through three V1 scenarios.</p>",
     );
     return;
   }

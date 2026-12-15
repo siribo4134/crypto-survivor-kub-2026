@@ -366,15 +366,16 @@ function person(
   moving: boolean,
   npc = false,
   variant = 0,
+  kubEdition = false,
 ) {
   const coats = ["#ad78d0", "#d49b63", "#6a9ec9", "#d06e91"];
   const colors: Record<string, string> = {
     h: "#182039",
-    H: npc ? coats[variant % 4] : "#72cbd0",
+    H: npc ? coats[variant % 4] : kubEdition ? "#85ffc1" : "#72cbd0",
     f: "#d5a17d",
     g: "#26314a",
     c: npc ? "#584273" : "#313758",
-    C: npc ? coats[variant % 4] : "#40b6ab",
+    C: npc ? coats[variant % 4] : kubEdition ? "#00c878" : "#40b6ab",
     b: "#fdc765",
     p: "#222943",
     P: "#637495",
@@ -407,9 +408,11 @@ export function startCity(
   reduced: boolean,
   title = false,
   eventName = "",
+  kubEdition = false,
 ): CityScene {
   // On phones, frame one storefront at a time so signs and the courier stay legible.
-  const viewWidth = !title && matchMedia("(max-width: 600px)").matches ? 340 : W;
+  const viewWidth =
+    !title && matchMedia("(max-width: 600px)").matches ? 340 : W;
   canvas.width = viewWidth;
   canvas.height = H;
   const c = canvas.getContext("2d")!;
@@ -426,7 +429,9 @@ export function startCity(
   let frame = 0,
     last = 0,
     clock = 0;
-  let camera = title ? 335 : clamp(position.x - viewWidth / 2, 0, WORLD - viewWidth);
+  let camera = title
+    ? 335
+    : clamp(position.x - viewWidth / 2, 0, WORLD - viewWidth);
   const key = (e: KeyboardEvent, down: boolean) => {
     const k = e.key.toLowerCase();
     if (
@@ -536,13 +541,35 @@ export function startCity(
       );
       if (near < 0) latch = -1;
       else if (near !== latch && target === null) open(near);
-      const desired = clamp(position.x - viewWidth * 0.43, 0, WORLD - viewWidth);
+      const desired = clamp(
+        position.x - viewWidth * 0.43,
+        0,
+        WORLD - viewWidth,
+      );
       camera = reduced
         ? desired
         : camera + (desired - camera) * Math.min(1, dt * 7);
     }
     const cam = Math.round(camera);
     c.drawImage(bg, cam, 0, viewWidth, H, 0, 0, viewWidth, H);
+    if (kubEdition) {
+      // Regime lighting on the existing pixel scenery.
+      c.fillStyle =
+        mood === "Bearish"
+          ? "#e747621a"
+          : mood === "Volatile"
+            ? "#a86df526"
+            : mood === "Bullish"
+              ? "#00c87826"
+              : "#449bc914";
+      c.fillRect(0, 0, viewWidth, H);
+      c.fillStyle = moodColor(mood) + "55";
+      for (let i = 0; i < 16; i++) {
+        const x = (noise(i + 1700) * WORLD - cam + WORLD) % WORLD;
+        if (x < viewWidth)
+          c.fillRect(Math.round(x), 211 + (i % 5) * 8, 3 + (i % 8), 1);
+      }
+    }
     // Animated signs and moving reflections.
     districts.forEach((d, i) => {
       const sx = Math.round(d.x - cam);
@@ -566,11 +593,11 @@ export function startCity(
     if (!title) {
       const px = Math.round(position.x - cam),
         py = Math.round(position.y);
-      person(c, px, py, clock, moving && !reduced);
+      person(c, px, py, clock, moving && !reduced, false, 0, kubEdition);
       c.fillStyle = "#8dffd0";
       c.fillRect(px - 2, py - 28, 5, 2);
       c.fillRect(px - 1, py - 26, 3, 2);
-    } else person(c, 285, 205, clock, !reduced);
+    } else person(c, 285, 205, clock, !reduced, false, 0, kubEdition);
     if (!title && eventName) {
       // A city broadcast sign, independent of the market calculation.
       c.fillStyle = "#11172a";
@@ -581,6 +608,22 @@ export function startCity(
       c.font = "bold 8px monospace";
       c.textAlign = "left";
       c.fillText("WIRE / " + eventName.toUpperCase(), 15, 23);
+      if (kubEdition && viewWidth >= 300) {
+        const label =
+          mood === "Bullish"
+            ? "BULL"
+            : mood === "Bearish"
+              ? "BEAR"
+              : mood === "Volatile"
+                ? "CHAOS"
+                : "SIDEWAYS";
+        c.fillStyle = "#0c2117";
+        c.fillRect(viewWidth - 92, 10, 83, 20);
+        c.fillStyle = moodColor(mood);
+        c.fillRect(viewWidth - 92, 10, 83, 1);
+        c.fillRect(viewWidth - 92, 29, 83, 1);
+        c.fillText(label + " INDEX", viewWidth - 86, 23);
+      }
     }
     if (!reduced) {
       c.fillStyle = mood === "Bearish" ? "#fb718b80" : "#a5bde05e";
