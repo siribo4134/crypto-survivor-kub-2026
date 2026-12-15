@@ -244,12 +244,22 @@ async function main() {
       .getByRole("heading", { name: "Confirmed leaderboard" })
       .waitFor();
     assert.match(await page.locator("dialog").innerText(), /1,104.59/);
-    await page.evaluate(() => localStorage.setItem("cs-ranked.run", JSON.stringify({
-      scenario: 0, decisions: Array(10).fill(3), runId: "ranked-ui-fixture",
-    })));
+    await page.setViewportSize({ width: mode === "com.kubwallet" ? 360 : mode === "io.metamask" ? 1280 : 390, height: 850 });
     await page.goto(base + "/?mode=ranked");
-    assert.match(await page.locator('[data-id="wallet"]').innerText(), /Connect Wallet/);
-    await click("submit");
+    const connectButton = page.getByRole("button", { name: "Connect Wallet", exact: true });
+    assert.equal(await connectButton.isVisible(), true);
+    for (let i = 0; i < 10; i++) await click("a3");
+    const verifyButton = page.getByRole("button", { name: "Verify Score on KUB", exact: true });
+    assert.equal(await verifyButton.isVisible(), true);
+    const box = await verifyButton.boundingBox();
+    assert.ok(box && box.width >= 150 && box.height >= 44, "Verification must be prominent");
+    await page.waitForFunction(() => {
+      const r = document.querySelector('[data-id="submit"]')?.getBoundingClientRect();
+      return r && r.top >= 0 && r.bottom <= innerHeight;
+    });
+    const connectFirst = mode === "com.kubwallet";
+    if (connectFirst) await connectButton.click();
+    else await verifyButton.click();
     if (mode !== "walletconnect") {
       await page.getByRole("button", {
         name: mode === "com.kubwallet" ? "KUB Wallet (extension)" :
@@ -257,12 +267,19 @@ async function main() {
         exact: true,
       }).click();
     }
+    if (connectFirst) {
+      assert.equal(sent, 1, "Connecting must not send a transaction");
+      await verifyButton.click();
+    }
     await page.getByRole("heading", { name: "Verify this run" }).waitFor();
     assert.equal(sent, 1, "Review must not send a transaction");
     await click("confirm");
     await page.getByRole("heading", { name: "Confirmed on KUB" }).waitFor();
     assert.match(await page.getByRole("link", { name: /Open receipt on KUB Scan/ }).getAttribute("href"), /^https:\/\/www\.kubscan\.com\/tx\/0x[0-9a-f]{64}$/i);
     assert.equal(sent, 2);
+    await click("close");
+    assert.match(await page.locator(".confirmed-score").innerText(), /1,104.59/);
+    assert.match(await page.locator(".confirmed-score a").innerText(), /^0x[0-9a-f]{64}$/i);
     console.log(
       mode +
         " fixture: settlement, rejection, legacy fees, receipt, refresh recovery and leaderboard passed.",

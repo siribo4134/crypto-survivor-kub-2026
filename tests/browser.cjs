@@ -74,7 +74,7 @@ async function main() {
       await click("close");
       await ctx.setOffline(false);
       assert.match(await page.locator('[data-id="wallet"]').innerText(), /Connect Wallet/);
-      assert.match(await page.locator('[data-id="submit"]').innerText(), /Verify score on KUB/);
+      assert.match(await page.locator('[data-id="submit"]').innerText(), /Verify Score on KUB/);
       await click("replay");
       assert.equal(await page.locator(".balance").innerText(), "$1,000.00");
       assert.equal(await page.locator(".action").count(), 4);

@@ -417,6 +417,38 @@ canvas {
 .wide {
   margin-left: 6px;
 }
+.controls .verify-score {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  margin: 14px 0 8px;
+  background: var(--green);
+  border-color: var(--green);
+  color: #132015;
+  font-size: 16px;
+  font-weight: 800;
+}
+.controls .verify-score:hover {
+  background: #c0f8a4;
+}
+.controls .result-replay {
+  margin-top: 4px;
+}
+.confirmed-score {
+  padding: 8px 0;
+}
+.transaction-hash {
+  overflow-wrap: anywhere;
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--green);
+}
+nav button.wallet {
+  background: var(--green);
+  border-color: var(--green);
+  color: #132015;
+  font-weight: 800;
+}
 .lower {
   margin-top: 15px;
   padding: 10px 16px;
@@ -487,6 +519,9 @@ dialog a {
   }
   .bar {
     min-height: 53px;
+    flex-wrap: wrap;
+    gap: 5px;
+    padding: 6px 0;
   }
   .brand {
     font-size: 10px;
@@ -500,6 +535,7 @@ dialog a {
   }
   nav {
     gap: 3px;
+    flex-wrap: wrap;
   }
   nav button {
     font-size: 11px;

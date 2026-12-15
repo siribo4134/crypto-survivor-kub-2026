@@ -719,7 +719,8 @@ function results() {
       )
       .join("") +
     "</div></section>" +
-    '<p class="kub-disclaimer">This procedural result is local and unverified. It cannot be submitted to the legacy KUB contract.</p>'
+    '<p class="kub-disclaimer">This procedural result is local and unverified. It cannot be submitted to the legacy KUB contract.</p>' +
+    '<p><a class="kub-link" href="?mode=ranked">Open KUB Ranked →</a></p>'
   );
 }
 function render() {

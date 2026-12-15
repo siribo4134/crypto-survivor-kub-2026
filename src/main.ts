@@ -134,7 +134,7 @@ function render(animate = false) {
  <div class="grid"><div class="left"><section class="panel market"><div class="panelhead"><span class="eyebrow">MARKET TERMINAL</span><span class="chip">SIMULATED</span></div><div class="pair"><i class="coin">Λ</i><div><h2>KUB <small>/ USDT</small></h2><span class="sub">Arcade Index</span></div><div class="price"><b>${money(p.price)}</b><small class="${previous && previous[4] < 0 ? "down" : "up"}">${previous ? (previous[4] > 0 ? "+" : "") + previous[4] / 100 + "% last round" : "Opening price"}</small></div></div><canvas id="price" aria-label="KUB candlestick price history"></canvas><div class="axis"><span>MARKET OPEN</span><span>ROUND ${String(n).padStart(2, "0")}</span></div></section>
  <section class="panel news"><div class="panelhead"><span class="eyebrow">⌁ &nbsp; MARKET WIRE</span><span class="sent">${done ? "CLOSING BELL" : news[3].toUpperCase()}</span></div><h2>${done ? "The market has closed" : news[1]}</h2><p>${done ? "Review your run or take on the next market scenario." : news[2].replace(/\bARC\b/g, "KUB")}</p></section></div>
  <div class="right"><section class="panel portfolio"><div class="panelhead"><span class="eyebrow">YOUR PORTFOLIO</span><span class="chip">LOCAL</span></div><strong class="balance">${money(value)}</strong><span class="${profit < 0 ? "down" : "up"} mono">${profit >= 0 ? "+" : "−"}${money(Math.abs(profit))} · ${(profit / 1000).toFixed(2)}% return</span><canvas id="curve" aria-label="Local portfolio value by round"></canvas><div class="stat"><span><i></i>Available USDT</span><b>${money(p.cash)}</b></div><div class="stat"><span><i></i>KUB exposure</span><b>${money(p.risk)}</b></div></section>
- <section class="panel controls"><div class="panelhead"><span class="eyebrow">${done ? "RUN RESULTS" : "DECISION DESK"}</span><span class="sub">${done ? "Local practice" : "Pick one"}</span></div>${done ? `<h2>${tier(value)}</h2><p>Final score <b>${money(value)}</b></p><p>Practice best <b>${money(Math.max(value, Number(read("best")) || 0))}</b></p>${btn("replay", "Play again →", "primary")}${btn("submit", "Verify score on KUB", "wide")}` : `<div class="actions">${actions.map((name, i) => btn("a" + i, '<span class="symbol">' + symbols[i] + "</span><b>" + name + "</b><small>" + labels[i] + "</small>", "action a" + i)).join("")}</div>`}</section></div></div>
+ <section class="panel controls"><div class="panelhead"><span class="eyebrow">${done ? "RUN RESULTS" : "DECISION DESK"}</span><span class="sub">${done ? (proof ? "Confirmed on KUB" : "Local practice") : "Pick one"}</span></div>${done ? `<h2>${tier(value)}</h2><p>Final score <b>${money(value)}</b></p><p>Practice best <b>${money(Math.max(value, Number(read("best")) || 0))}</b></p>${btn("submit", proof ? "View confirmed score" : "Verify Score on KUB", "verify-score")}${proof ? '<div class="confirmed-score"><p>Verified score <b>' + money(proof.score) + '</b></p><a class="transaction-hash" target="_blank" rel="noopener noreferrer" href="https://www.kubscan.com/tx/' + proof.hash + '">' + proof.hash + '</a></div>' : ""}${btn("replay", "Play again →", "result-replay")}` : `<div class="actions">${actions.map((name, i) => btn("a" + i, '<span class="symbol">' + symbols[i] + "</span><b>" + name + "</b><small>" + labels[i] + "</small>", "action a" + i)).join("")}</div>`}</section></div></div>
  <div class="lower"><div><b class="eyebrow">TRADE LOG</b><span>${previous ? actions[decisions[n - 1]] + " · " + previous[0] + " · KUB " + (previous[4] > 0 ? "+" : "") + previous[4] / 100 + "%" : "Opening balance credited · " + money(100000)}</span></div>${btn("history", "Run history ↗")}</div>
  <footer><span>CRYPTO SURVIVOR &nbsp; / &nbsp; V1.0</span><a href="/third-party-licenses.txt" target="_blank" rel="noopener">Third-party notices</a>${btn("board", "KUB leaderboard ↗")}</footer><p id="status" role="status"></p></div>`;
   app.querySelector<HTMLElement>("#status")!.textContent = status;
@@ -172,7 +172,7 @@ function showProof() {
       money(proof.best) +
       "</b></p><p>Achievement <b>" +
       proof.achievement +
-      '</b></p><a target="_blank" rel="noopener" href="https://www.kubscan.com/tx/' +
+      '</b></p><p>Transaction hash</p><p class="transaction-hash">' + proof.hash + '</p><a target="_blank" rel="noopener noreferrer" href="https://www.kubscan.com/tx/' +
       proof.hash +
       '">Open receipt on KUB Scan ↗</a>',
   );
@@ -231,6 +231,13 @@ async function handle(id: string) {
         ),
       );
     render(true);
+    if (decisions.length === 10) {
+      requestAnimationFrame(() => {
+        const verify = app.querySelector<HTMLButtonElement>('[data-id="submit"]');
+        verify?.focus({ preventScroll: true });
+        verify?.scrollIntoView({ block: "center", behavior: "instant" });
+      });
+    }
     if (decisions.length < 10)
       app
         .querySelector<HTMLButtonElement>("[data-id=" + id + "]")
