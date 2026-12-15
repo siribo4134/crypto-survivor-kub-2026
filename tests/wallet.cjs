@@ -1,0 +1,170 @@
+// All RPC requests terminate inside Hardhat. The injected fixture forwards calls like a smart account.
+const assert = require("node:assert/strict");
+const path = require("node:path"),
+  fs = require("node:fs");
+for (const k of [
+  "APPDATA",
+  "LOCALAPPDATA",
+  "XDG_CONFIG_HOME",
+  "XDG_DATA_HOME",
+  "XDG_CACHE_HOME",
+])
+  process.env[k] = path.resolve(".tools/hardhat");
+const hre = require("hardhat"),
+  solc = require("solc");
+const { BrowserProvider, ContractFactory } = require("ethers");
+const { chromium } = require("playwright-core");
+async function main() {
+  const local = hre.network.provider,
+    provider = new BrowserProvider(local),
+    signer = await provider.getSigner();
+  const gameArtifact = await hre.artifacts.readArtifact("CryptoSurvivor");
+  const game = await new ContractFactory(
+    gameArtifact.abi,
+    gameArtifact.bytecode,
+    signer,
+  ).deploy();
+  await game.waitForDeployment();
+  const source =
+    "pragma solidity 0.8.24; contract Fixture { address immutable owner = msg.sender; function forward(address target,bytes calldata data) external {require(msg.sender==owner);(bool ok,)=target.call(data);require(ok);} }";
+  const output = JSON.parse(
+    solc.compile(
+      JSON.stringify({
+        language: "Solidity",
+        sources: { "Fixture.sol": { content: source } },
+        settings: {
+          evmVersion: "istanbul",
+          outputSelection: { "*": { "*": ["abi", "evm.bytecode.object"] } },
+        },
+      }),
+    ),
+  );
+  const a = output.contracts["Fixture.sol"].Fixture;
+  const wallet = await new ContractFactory(
+    a.abi,
+    a.evm.bytecode.object,
+    signer,
+  ).deploy();
+  await wallet.waitForDeployment();
+  const account = await wallet.getAddress(),
+    address = await game.getAddress();
+  process.env.VITE_GAME_CONTRACT = address;
+  // Non-secret dummy build ID exercises bundling of the WalletConnect adapter. No relay is contacted.
+  process.env.VITE_WALLETCONNECT_PROJECT_ID =
+    "00000000000000000000000000000000";
+  const { build, preview } = await import("vite");
+  const buildConfig = {
+    build: { outDir: ".tools/chain-web", emptyOutDir: true },
+    logLevel: "error",
+  };
+  await build(buildConfig);
+  const server = await preview({
+    ...buildConfig,
+    preview: { host: "127.0.0.1", port: 0 },
+  });
+  let browser;
+  try {
+    const executablePath = [
+      process.env.CHROME_PATH,
+      "C:/Program Files/Google/Chrome/Application/chrome.exe",
+      "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
+    ].find((p) => p && fs.existsSync(p));
+    browser = await chromium.launch({ executablePath, headless: true });
+    const ctx = await browser.newContext({ serviceWorkers: "block" }),
+      page = await ctx.newPage();
+    const base = "http://127.0.0.1:" + server.httpServer.address().port;
+    let attempts = 0,
+      sent = 0;
+    await page.exposeFunction("localWallet", async ({ method, params }) => {
+      if (method === "eth_requestAccounts" || method === "eth_accounts")
+        return [account];
+      if (method === "eth_chainId") return "0x60";
+      assert.equal(method, "eth_sendTransaction");
+      const [tx] = params;
+      assert.equal(tx.type, "0x0");
+      assert.equal(tx.value, "0x0");
+      assert.equal(tx.from, account);
+      assert.equal(tx.to, address);
+      assert.ok(BigInt(tx.gasPrice) > 0n);
+      if (++attempts === 1) throw Error("User declined in test wallet");
+      sent++;
+      return (
+        await wallet.forward(tx.to, tx.data, { gasPrice: tx.gasPrice, type: 0 })
+      ).hash;
+    });
+    await page.addInitScript(() =>
+      window.addEventListener("eip6963:requestProvider", () =>
+        window.dispatchEvent(
+          new CustomEvent("eip6963:announceProvider", {
+            detail: {
+              info: { rdns: "com.kubwallet" },
+              provider: { request: (args) => window.localWallet(args) },
+            },
+          }),
+        ),
+      ),
+    );
+    await ctx.route("**/*", async (route) => {
+      const req = route.request();
+      if (req.url().startsWith(base)) return route.continue();
+      if (!req.url().startsWith("https://rpc.bitkubchain.io"))
+        return route.abort();
+      const headers = {
+        "access-control-allow-origin": "*",
+        "access-control-allow-headers": "*",
+      };
+      if (req.method() === "OPTIONS")
+        return route.fulfill({ status: 204, headers });
+      const body = req.postDataJSON();
+      async function reply(q) {
+        const result =
+          q.method === "eth_chainId"
+            ? "0x60"
+            : await local.request({ method: q.method, params: q.params });
+        return { jsonrpc: "2.0", id: q.id, result };
+      }
+      await route.fulfill({
+        headers,
+        contentType: "application/json",
+        body: JSON.stringify(
+          Array.isArray(body)
+            ? await Promise.all(body.map(reply))
+            : await reply(body),
+        ),
+      });
+    });
+    const click = (id) => page.locator('[data-id="' + id + '"]').click();
+    await page.goto(base);
+    for (let i = 0; i < 10; i++) await click("a3");
+    await click("submit");
+    await click("confirm");
+    await page.locator("#errmsg").waitFor();
+    await click("close");
+    assert.equal(sent, 0);
+    await click("submit");
+    await click("confirm");
+    await page.getByRole("heading", { name: "Confirmed on KUB" }).waitFor();
+    assert.equal(await game.bestScore(account), 110459n);
+    await click("close");
+    await page.reload();
+    await click("submit");
+    await page.getByRole("heading", { name: "Confirmed on KUB" }).waitFor();
+    await click("close");
+    assert.equal(sent, 1);
+    await click("board");
+    await page
+      .getByRole("heading", { name: "Confirmed leaderboard" })
+      .waitFor();
+    assert.match(await page.locator("dialog").innerText(), /1,104.59/);
+    console.log(
+      "In-memory smart-account settlement, rejection, legacy fee fields, receipt, refresh recovery and leaderboard passed.",
+    );
+  } finally {
+    await browser?.close();
+    await new Promise((r) => server.httpServer.close(r));
+  }
+}
+main().catch((e) => {
+  console.error(e);
+  process.exitCode = 1;
+});

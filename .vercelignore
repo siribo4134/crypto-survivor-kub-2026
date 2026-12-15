@@ -1,0 +1,11 @@
+.env*
+.tools
+.pnpm-store
+node_modules
+artifacts
+cache
+dist
+.git
+submission
+tests
+test

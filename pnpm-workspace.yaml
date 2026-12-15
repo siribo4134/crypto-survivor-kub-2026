@@ -1,0 +1,12 @@
+storeDir: .pnpm-store
+allowBuilds:
+  '@reown/appkit': false
+  esbuild: true
+  keccak: false
+minimumReleaseAgeExclude:
+  - '@walletconnect/core@2.26.2'
+  - '@walletconnect/ethereum-provider@2.26.2'
+  - '@walletconnect/sign-client@2.26.2'
+  - '@walletconnect/types@2.26.2'
+  - '@walletconnect/universal-provider@2.26.2'
+  - '@walletconnect/utils@2.26.2'

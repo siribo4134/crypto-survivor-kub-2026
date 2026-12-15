@@ -1,0 +1,11 @@
+node_modules/
+.pnpm-store/
+dist/
+artifacts/
+cache/
+.env*
+!.env.example
+.browser/
+.tools/
+.vercel/
+*.log

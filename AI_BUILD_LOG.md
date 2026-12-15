@@ -1,0 +1,21 @@
+# AI build log · CRYPTO SURVIVOR
+
+**15 December 2026 — OpenAI Codex.** The team supplied the game concept, stack, approval boundary, ten-round format and judging priorities. Codex reviewed the organizer's combined guide and local brief, implemented the game and contract, and ran local checks.
+
+| Contribution | Artifact | How it was checked |
+| --- | --- | --- |
+| Market signals, integer portfolio rules and three scenario orders | `src/engine.ts` | Compared browser and Solidity outputs on 84 fixed and seeded paths. |
+| Mobile trading terminal, original pixel skyline, animated candlesticks and synthesized sound | `src/main.ts`, `src/graphics.ts`, `src/style.css` | Automated ten-round play, reload, history, offline and replay checks at 360, 390 and 1280 px. |
+| Score verification, cumulative achievements and top-five ranking | `contracts/CryptoSurvivor.sol` | Local Istanbul tests for malformed decisions, score arithmetic, repeated submissions, ties, promotion and eviction. |
+| Wallet connection, legacy fee fields and confirmation | `src/wallet.ts` | Browser test with an injected smart-account fixture. Checked rejection, one successfully forwarded transaction, contract event, restored receipt and leaderboard. |
+| Hosting, deploy review and demo preparation | `scripts/deploy.cjs`, `README.md`, `HACKATHON_BRIEF.md` | Production build and isolated configured build. The deployment helper requires a human-controlled signer. |
+
+During development, farming acquired a conversion cost and exits all ARC. Holding therefore preserves exposure during an expected rise, while farming is attractive when the signal points to a crash. The same rounding and order of operations are used in the simulator and verifier.
+
+For the pitch, show one market decision, its portfolio consequence and the verifier's replay test. Add the team's own playtest feedback and any approved explorer evidence before submission. Mainnet, hosting and physical-device checks remain open.
+
+## Phase 2
+
+Codex compared the existing implementation with the official Builder Hub and KUB Wallet kits. The wallet discovery window, session restoration and RPC backoff were refined. The offline cache now includes the HTML and icon in its version hash. Vercel configuration, a loopback wallet review tool, read-only RPC checks and showcase images were prepared.
+
+Local contract, mobile browser, smart-account and deployment-review fixture tests passed. Read-only queries returned chain IDs 96 and 25925 and 30 gwei at the time of the check. The local Istanbul estimates and their limitations are recorded in the deployment runbook. Public deployment and wallet transactions remain pending approval.
