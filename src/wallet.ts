@@ -361,7 +361,12 @@ export async function confirm(
 }
 export async function leaders() {
   requireDeployment();
-  const rows = await read((p) => new Contract(address, abi, p).leaderboard());
+  return leadersAt(address);
+}
+export async function leadersAt(contractAddress: string) {
+  if (!isAddress(contractAddress) || contractAddress === ZeroAddress)
+    throw Error("Invalid leaderboard contract.");
+  const rows = await read((p) => new Contract(contractAddress, abi, p).leaderboard());
   return Array.from(rows as { player: string; score: bigint }[])
     .filter((r) => r.player !== ZeroAddress)
     .map((r) => ({ player: getAddress(r.player), score: Number(r.score) }));

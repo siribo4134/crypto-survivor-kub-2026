@@ -33,7 +33,7 @@ async function main() {
         outbound.push(route.request().url());
         return route.abort();
       });
-      await page.goto(base);
+      await page.goto(base + "?mode=classic");
       await page.screenshot({
         path: ".tools/layout-" + width + ".png",
         fullPage: true,

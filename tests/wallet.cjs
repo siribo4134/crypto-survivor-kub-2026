@@ -177,7 +177,7 @@ async function main() {
       });
     });
     const click = (id) => page.locator('[data-id="' + id + '"]').click();
-    await page.goto(base);
+    await page.goto(base + "?mode=classic");
     for (let i = 0; i < 10; i++) await click("a3");
     await click("submit");
     if (mode === "both") {

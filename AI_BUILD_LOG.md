@@ -23,3 +23,7 @@ Local contract, mobile browser, smart-account and deployment-review fixture test
 ## Phase 3B
 
 Codex added direct MetaMask extension discovery and a wallet picker that keeps KUB Wallet and WalletConnect available alongside injected wallets. Independent local fixtures cover the KUB smart account, MetaMask EOA, WalletConnect adapter and selection paths. The Mainnet deployment and source verification evidence are recorded in `MAINNET_VERIFICATION.md`.
+
+## Neon City V2 · local development
+
+Codex began a separate local branch using the existing deterministic engine and Classic Mode. The city uses original procedural pixel art, animated rain, pedestrians, neon storefronts and a courier sprite. The V2 result and challenge flows label local scores as unverified. The unresolved wallet warning is documented in `V2_IMPLEMENTATION.md` and its investigation remains paused. No V2 deployment or contract change is authorized.

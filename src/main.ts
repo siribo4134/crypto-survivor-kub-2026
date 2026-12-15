@@ -125,7 +125,7 @@ function render(animate = false) {
     profit = value - 100000;
   const previous = n ? tape[orders[scenario][n - 1]] : null,
     news = tape[orders[scenario][Math.min(n, 9)]];
-  app.innerHTML = `<header><div class="bar wrap"><div class="brand"><i class="brandmark">ϟ</i> SURVIVOR<span>/</span>ARCADE</div><nav>${btn("rules", "How to play")}${btn("sound", muted ? "Sound off" : "Sound on", "sound")}${btn("wallet", connected ? short(connected) : "Connect wallet", "wallet")}</nav></div></header>
+  app.innerHTML = `<header><div class="bar wrap"><div class="brand"><i class="brandmark">ϟ</i> SURVIVOR<span>/</span>ARCADE</div><nav><a class="classic-return" href="./">Neon City</a>${btn("rules", "How to play")}${btn("sound", muted ? "Sound off" : "Sound on", "sound")}${btn("wallet", connected ? short(connected) : "Connect wallet", "wallet")}</nav></div></header>
  <div class="wrap"><section class="hero"><div><span class="eyebrow"><b class="dot"></b> MARKET SIMULATOR</span><h1>CRYPTO <em>SURVIVOR</em></h1><p>Can you survive the crypto market?</p></div><canvas id="city" aria-label="Original pixel art of a moonlit trading district"></canvas></section>
  <div class="session"><strong><b class="dot"></b> ${done ? "SESSION CLOSED" : "PRACTICE SESSION"}</strong><span>V1 / ${scenarios[scenario]}</span><div class="roundtrack" aria-hidden="true">${Array.from({ length: 10 }, (_, i) => '<i class="' + (i < n ? "lit" : i === n ? "now" : "") + '"></i>').join("")}</div><strong>ROUND ${String(Math.min(n + 1, 10)).padStart(2, "0")} / 10</strong></div>
  <div class="grid"><div class="left"><section class="panel market"><div class="panelhead"><span class="eyebrow">MARKET TERMINAL</span><span class="chip">SIMULATED</span></div><div class="pair"><i class="coin">Λ</i><div><h2>ARC <small>/ USD</small></h2><span class="sub">Arcade Index</span></div><div class="price"><b>${money(p.price)}</b><small class="${previous && previous[4] < 0 ? "down" : "up"}">${previous ? (previous[4] > 0 ? "+" : "") + previous[4] / 100 + "% last round" : "Opening price"}</small></div></div><canvas id="price" aria-label="ARC candlestick price history"></canvas><div class="axis"><span>MARKET OPEN</span><span>ROUND ${String(n).padStart(2, "0")}</span></div></section>
@@ -338,5 +338,3 @@ window.addEventListener("cs-wallet-reset", () => {
 window.addEventListener("resize", () => chart());
 render();
 
-if (import.meta.env.PROD && "serviceWorker" in navigator)
-  void navigator.serviceWorker.register("/sw.js").catch(() => {});

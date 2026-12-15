@@ -7,14 +7,13 @@ export default defineConfig({
     {
       name: "offline-practice",
       generateBundle(_, bundle) {
-        const entry = Object.values(bundle).find(
-          (file) => file.type === "chunk" && file.isEntry,
-        );
         const paths = [
           "/",
           "/mark.svg",
-          "/" + entry.fileName,
-          ...Array.from(entry.viteMetadata.importedCss, (css) => "/" + css),
+          ...Object.values(bundle)
+            .filter((file) => /\.(js|css|svg|png|woff2?)$/.test(file.fileName))
+            .map((file) => "/" + file.fileName)
+            .sort(),
         ];
         const cache =
           "crypto-survivor-practice-" +
