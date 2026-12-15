@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import {
   MARKET_VERSION,
   catalog,
@@ -24,8 +25,20 @@ assert.throws(() => generateMarket("bad"));
 const seed = "0123456789abcdef0123456789abcdef";
 assert.throws(() => generateMarket(seed, MARKET_VERSION + 1));
 const days = generateMarket(seed);
+// Version 1 compatibility fixture. Update the version when changing generation rules.
+assert.equal(
+  createHash("sha256").update(JSON.stringify(days)).digest("hex"),
+  "eab47611857b5342ca7f74a12afb46b2f9781c300f6e508aa0cd5ee5876c36ed",
+);
 assert.deepEqual(days, generateMarket(seed));
 assert.notDeepEqual(days, generateMarket("1123456789abcdef0123456789abcdef"));
+for (const offset of [0, 8, 16, 24]) {
+  const changed =
+    seed.slice(0, offset) +
+    (seed[offset] === "f" ? "0" : "f") +
+    seed.slice(offset + 1);
+  assert.notDeepEqual(days, generateMarket(changed));
+}
 const url = seedChallengeUrl(
   seed,
   110000,

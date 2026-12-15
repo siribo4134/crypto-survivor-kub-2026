@@ -4,30 +4,30 @@ Engine version 1. 10,000 deterministic seeds, ten days each, 80,000 strategy run
 
 | Strategy | Mean USDT | Median | Worst | Best | Above 1,000 | Drawdown median | Drawdown p95 |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| Always Buy | 951.72 | 954.41 | 351.83 | 1454.61 | 33.97% | 9.65% | 26.38% |
+| Always Buy | 951.16 | 956.52 | 498.69 | 1406.45 | 34.90% | 9.47% | 26.51% |
 | Always Hold | 1000.00 | 1000.00 | 1000.00 | 1000.00 | 0.00% | 0.00% | 0.00% |
 | Always Sell | 1000.00 | 1000.00 | 1000.00 | 1000.00 | 0.00% | 0.00% | 0.00% |
 | Always Exit | 1000.00 | 1000.00 | 1000.00 | 1000.00 | 0.00% | 0.00% | 0.00% |
-| Always Farm | 1034.25 | 1068.12 | 447.09 | 1354.76 | 70.55% | 4.26% | 28.30% |
-| Random | 993.95 | 1006.04 | 581.69 | 1213.98 | 55.12% | 2.01% | 15.73% |
-| News-aware | 1025.07 | 1028.01 | 472.69 | 1374.14 | 72.58% | 1.43% | 12.01% |
-| Risk-aware | 1027.02 | 1034.45 | 514.35 | 1290.70 | 76.70% | 1.15% | 11.28% |
+| Always Farm | 1036.07 | 1068.32 | 412.01 | 1351.98 | 70.56% | 4.13% | 28.04% |
+| Random | 994.38 | 1007.30 | 536.75 | 1254.04 | 56.34% | 1.88% | 16.23% |
+| News-aware | 1025.47 | 1028.36 | 501.13 | 1320.63 | 73.23% | 1.42% | 11.55% |
+| Risk-aware | 1027.52 | 1033.61 | 509.20 | 1269.53 | 77.04% | 1.14% | 10.89% |
 
 ## Regimes
 
-- Bull Market — 30595 (30.59%)
-- Bear Market — 28499 (28.50%)
-- Sideways Market — 29075 (29.07%)
-- Chaos Market — 11831 (11.83%)
+- Bull Market — 30647 (30.65%)
+- Bear Market — 28593 (28.59%)
+- Sideways Market — 28998 (29.00%)
+- Chaos Market — 11762 (11.76%)
 
 ## DeFi outcomes
 
-- Normal Yield — 51513 (51.51%)
-- Yield Boost — 19919 (19.92%)
-- Incentive Airdrop — 9314 (9.31%)
-- Low Yield — 11445 (11.45%)
-- Stablecoin Depeg — 5955 (5.96%)
-- Protocol Exploit — 1854 (1.85%)
+- Normal Yield — 51600 (51.60%)
+- Yield Boost — 19741 (19.74%)
+- Incentive Airdrop — 9371 (9.37%)
+- Low Yield — 11684 (11.68%)
+- Stablecoin Depeg — 5799 (5.80%)
+- Protocol Exploit — 1805 (1.80%)
 
 ## One-day action comparison
 
@@ -35,10 +35,10 @@ Mean change in USDT from a hypothetical 500 USDT / 500 USDT KUB position, groupe
 
 | Regime | Buy | Hold | Sell 50% | Exit | Farm |
 |---|---:|---:|---:|---:|---:|
-| Bull Market | 5.81 | 4.38 | 1.44 | -1.50 | 7.16 |
-| Bear Market | -14.77 | -9.35 | -5.43 | -1.50 | -8.67 |
-| Sideways Market | -2.89 | -1.42 | -1.46 | -1.50 | 1.11 |
-| Chaos Market | -12.48 | -7.82 | -4.66 | -1.50 | -8.67 |
+| Bull Market | 5.56 | 4.21 | 1.35 | -1.50 | 7.22 |
+| Bear Market | -14.79 | -9.37 | -5.44 | -1.50 | -8.47 |
+| Sideways Market | -2.77 | -1.34 | -1.42 | -1.50 | 1.15 |
+| Chaos Market | -12.59 | -7.90 | -4.70 | -1.50 | -8.87 |
 
 ### Examples by visible signal
 
@@ -46,91 +46,91 @@ Same starting allocation and units. These conditional averages illustrate why th
 
 | Regime / sentiment / volatility | Buy | Hold | Sell 50% | Exit | Farm |
 |---|---:|---:|---:|---:|---:|
-| Bear Market / Bearish / Elevated volatility | -14.36 | -9.08 | -5.29 | -1.50 | -8.38 |
-| Bear Market / Bearish / High volatility | -28.78 | -18.70 | -10.10 | -1.50 | -19.80 |
-| Bear Market / Bearish / Moderate volatility | -7.05 | -4.20 | -2.85 | -1.50 | -2.54 |
-| Bear Market / Mixed / Elevated volatility | -4.85 | -2.73 | -2.12 | -1.50 | -0.91 |
-| Bear Market / Mixed / High volatility | -6.97 | -4.15 | -2.83 | -1.50 | -1.81 |
-| Bull Market / Bullish / Elevated volatility | 10.43 | 7.46 | 2.98 | -1.50 | 10.62 |
-| Bull Market / Bullish / High volatility | 16.32 | 11.39 | 4.94 | -1.50 | 14.32 |
-| Bull Market / Bullish / Moderate volatility | 7.34 | 5.40 | 1.95 | -1.50 | 9.18 |
-| Bull Market / Mixed / Elevated volatility | 0.15 | 0.60 | -0.45 | -1.50 | 2.39 |
-| Bull Market / Mixed / High volatility | -11.59 | -7.23 | -4.37 | -1.50 | -7.21 |
-| Chaos Market / Bearish / High volatility | -29.62 | -19.26 | -10.38 | -1.50 | -20.90 |
-| Chaos Market / Bullish / Elevated volatility | 2.72 | 2.32 | 0.41 | -1.50 | 1.83 |
-| Chaos Market / Bullish / High volatility | 8.01 | 5.85 | 2.17 | -1.50 | 6.08 |
-| Chaos Market / Mixed / Elevated volatility | -3.05 | -1.53 | -1.52 | -1.50 | -1.73 |
-| Chaos Market / Mixed / High volatility | -12.98 | -8.16 | -4.83 | -1.50 | -8.64 |
-| Sideways Market / Bearish / Elevated volatility | -13.77 | -8.68 | -5.09 | -1.50 | -7.97 |
-| Sideways Market / Bearish / Moderate volatility | -7.03 | -4.19 | -2.85 | -1.50 | -2.59 |
-| Sideways Market / Bullish / Elevated volatility | 5.42 | 4.12 | 1.31 | -1.50 | 7.89 |
-| Sideways Market / Bullish / Moderate volatility | 2.77 | 2.35 | 0.42 | -1.50 | 5.84 |
-| Sideways Market / Mixed / Moderate volatility | -0.90 | -0.10 | -0.80 | -1.50 | 3.19 |
+| Bear Market / Bearish / Elevated volatility | -14.56 | -9.21 | -5.36 | -1.50 | -8.31 |
+| Bear Market / Bearish / High volatility | -28.96 | -18.82 | -10.16 | -1.50 | -19.57 |
+| Bear Market / Bearish / Moderate volatility | -7.18 | -4.28 | -2.89 | -1.50 | -2.42 |
+| Bear Market / Mixed / Elevated volatility | -4.79 | -2.69 | -2.10 | -1.50 | -0.74 |
+| Bear Market / Mixed / High volatility | -4.02 | -2.18 | -1.84 | -1.50 | -0.16 |
+| Bull Market / Bullish / Elevated volatility | 10.47 | 7.49 | 2.99 | -1.50 | 10.98 |
+| Bull Market / Bullish / High volatility | 15.79 | 11.04 | 4.77 | -1.50 | 13.98 |
+| Bull Market / Bullish / Moderate volatility | 7.28 | 5.36 | 1.93 | -1.50 | 9.07 |
+| Bull Market / Mixed / Elevated volatility | -1.20 | -0.29 | -0.90 | -1.50 | 1.82 |
+| Bull Market / Mixed / High volatility | -11.26 | -7.01 | -4.26 | -1.50 | -6.50 |
+| Chaos Market / Bearish / High volatility | -30.26 | -19.69 | -10.60 | -1.50 | -22.23 |
+| Chaos Market / Bullish / Elevated volatility | 2.24 | 2.00 | 0.25 | -1.50 | 2.68 |
+| Chaos Market / Bullish / High volatility | 7.87 | 5.75 | 2.12 | -1.50 | 5.97 |
+| Chaos Market / Mixed / Elevated volatility | -2.20 | -0.97 | -1.24 | -1.50 | -0.66 |
+| Chaos Market / Mixed / High volatility | -12.79 | -8.03 | -4.77 | -1.50 | -9.23 |
+| Sideways Market / Bearish / Elevated volatility | -13.71 | -8.65 | -5.07 | -1.50 | -8.24 |
+| Sideways Market / Bearish / Moderate volatility | -6.74 | -3.99 | -2.75 | -1.50 | -2.09 |
+| Sideways Market / Bullish / Elevated volatility | 5.80 | 4.38 | 1.44 | -1.50 | 8.09 |
+| Sideways Market / Bullish / Moderate volatility | 3.02 | 2.52 | 0.51 | -1.50 | 5.84 |
+| Sideways Market / Mixed / Moderate volatility | -1.15 | -0.26 | -0.88 | -1.50 | 2.86 |
 
 ## Event frequency and realized returns
 
 | Event | Days | Share | Mean bps | Positive | Negative |
 |---|---:|---:|---:|---:|---:|
-| ETF approval | 1991 | 1.99% | 121.7 | 68.46% | 31.14% |
-| Institutional adoption | 1962 | 1.96% | 87.6 | 67.38% | 32.16% |
-| Altcoin season | 2103 | 2.10% | 129.0 | 65.76% | 34.09% |
-| Exchange listing | 2020 | 2.02% | 112.5 | 66.44% | 33.32% |
-| Network growth | 2047 | 2.05% | 58.1 | 63.51% | 35.52% |
-| Major partnership | 1989 | 1.99% | 88.4 | 66.82% | 32.78% |
-| Merchant rollout | 2027 | 2.03% | 58.6 | 64.28% | 35.32% |
-| Custody expansion | 1982 | 1.98% | 44.0 | 60.70% | 38.50% |
-| Developer grants | 2008 | 2.01% | 48.4 | 61.90% | 37.50% |
-| Settlement milestone | 2003 | 2.00% | 79.1 | 66.30% | 33.45% |
-| Exchange hack | 2039 | 2.04% | -294.7 | 31.68% | 68.17% |
-| Whale dump | 1989 | 1.99% | -223.7 | 33.13% | 66.42% |
-| Liquidation cascade | 1909 | 1.91% | -330.6 | 31.01% | 68.83% |
-| Regulatory uncertainty | 1950 | 1.95% | -117.5 | 39.23% | 60.41% |
-| Profit-taking | 1963 | 1.96% | -81.9 | 40.40% | 59.14% |
-| Liquidity crisis | 2039 | 2.04% | -338.9 | 30.21% | 69.74% |
-| Funding squeeze | 2010 | 2.01% | -159.1 | 36.87% | 62.69% |
-| Custodian outage | 2084 | 2.08% | -101.7 | 39.16% | 60.51% |
-| Treasury unlock | 2023 | 2.02% | -159.2 | 36.78% | 62.68% |
-| Credit downgrade | 1986 | 1.99% | -133.2 | 37.41% | 62.44% |
-| Rate decision | 2173 | 2.17% | -38.6 | 47.95% | 51.82% |
-| Inflation surprise | 2172 | 2.17% | -102.1 | 41.07% | 58.52% |
-| Recession fears | 2151 | 2.15% | -128.7 | 37.89% | 61.74% |
-| Rate cuts | 2198 | 2.20% | 61.5 | 61.37% | 38.22% |
-| Global risk-on | 2151 | 2.15% | 61.8 | 63.55% | 35.98% |
-| Global risk-off | 2108 | 2.11% | -113.8 | 39.23% | 60.53% |
-| Jobs beat | 2198 | 2.20% | -37.0 | 46.54% | 52.96% |
-| Dollar retreat | 2169 | 2.17% | 26.8 | 58.09% | 41.12% |
-| Bond yield spike | 2204 | 2.20% | -104.1 | 41.15% | 58.39% |
-| Policy pause | 2231 | 2.23% | 0.9 | 53.70% | 45.58% |
-| Yield surge | 1760 | 1.76% | 28.5 | 57.95% | 41.76% |
-| Stablecoin depeg | 1753 | 1.75% | -213.0 | 36.05% | 63.83% |
-| Protocol exploit | 1780 | 1.78% | -261.8 | 33.65% | 66.18% |
-| Liquidity incentives | 1730 | 1.73% | 30.3 | 59.60% | 40.06% |
-| Incentive airdrop | 1777 | 1.78% | 30.8 | 58.24% | 41.19% |
-| Lending stress | 1770 | 1.77% | -129.4 | 40.17% | 59.49% |
-| Pool migration | 1830 | 1.83% | -14.8 | 52.19% | 47.32% |
-| Collateral expansion | 1776 | 1.78% | 14.5 | 57.38% | 41.89% |
-| Oracle delay | 1757 | 1.76% | -126.5 | 42.34% | 57.48% |
-| Fee rebate | 1885 | 1.89% | 21.5 | 56.66% | 42.55% |
-| Viral influencer post | 1463 | 1.46% | 44.2 | 60.63% | 39.17% |
-| Memecoin mania | 1469 | 1.47% | -13.7 | 54.32% | 45.47% |
-| Retail FOMO | 1499 | 1.50% | 69.0 | 60.51% | 38.89% |
-| Social panic | 1507 | 1.51% | -149.5 | 39.95% | 59.65% |
-| Hype cycle | 1467 | 1.47% | 41.9 | 58.35% | 41.51% |
-| Community boycott | 1430 | 1.43% | -82.9 | 44.90% | 54.55% |
-| Viral explainer | 1473 | 1.47% | 38.3 | 58.93% | 40.26% |
-| Rumor reversal | 1442 | 1.44% | -98.1 | 44.31% | 55.41% |
-| Creator contest | 1444 | 1.44% | 20.0 | 56.93% | 42.38% |
-| Sentiment split | 1446 | 1.45% | -13.7 | 51.18% | 48.48% |
-| Flash crash | 626 | 0.63% | -498.7 | 28.43% | 71.57% |
-| Network outage | 566 | 0.57% | -388.0 | 28.45% | 71.20% |
-| Regulatory shock | 583 | 0.58% | -471.1 | 27.62% | 72.38% |
-| Unexpected recovery | 565 | 0.56% | 152.0 | 62.48% | 37.17% |
-| Extreme volatility | 572 | 0.57% | -176.5 | 47.38% | 52.27% |
-| Bridge failure | 558 | 0.56% | -395.9 | 30.65% | 69.18% |
-| Short squeeze | 528 | 0.53% | 150.2 | 61.74% | 38.26% |
-| Settlement recovery | 540 | 0.54% | 113.7 | 61.67% | 38.15% |
-| Market gap | 566 | 0.57% | -298.7 | 36.75% | 62.90% |
-| Liquidity rebound | 559 | 0.56% | 105.3 | 57.96% | 41.68% |
+| ETF approval | 2005 | 2.00% | 118.2 | 68.33% | 31.37% |
+| Institutional adoption | 2041 | 2.04% | 85.6 | 65.95% | 33.27% |
+| Altcoin season | 1957 | 1.96% | 145.2 | 66.68% | 33.11% |
+| Exchange listing | 1976 | 1.98% | 111.0 | 66.50% | 33.30% |
+| Network growth | 2040 | 2.04% | 60.9 | 64.26% | 35.20% |
+| Major partnership | 2044 | 2.04% | 96.4 | 66.19% | 33.46% |
+| Merchant rollout | 1971 | 1.97% | 54.1 | 64.49% | 34.91% |
+| Custody expansion | 1953 | 1.95% | 46.6 | 62.16% | 37.17% |
+| Developer grants | 1999 | 2.00% | 46.1 | 61.18% | 38.37% |
+| Settlement milestone | 2025 | 2.02% | 69.0 | 65.04% | 34.57% |
+| Exchange hack | 2023 | 2.02% | -276.3 | 32.53% | 67.38% |
+| Whale dump | 1957 | 1.96% | -211.8 | 35.36% | 64.23% |
+| Liquidation cascade | 1912 | 1.91% | -331.7 | 29.76% | 70.24% |
+| Regulatory uncertainty | 1976 | 1.98% | -118.3 | 37.60% | 62.04% |
+| Profit-taking | 1965 | 1.97% | -79.7 | 39.08% | 60.46% |
+| Liquidity crisis | 2010 | 2.01% | -350.6 | 30.55% | 69.30% |
+| Funding squeeze | 2040 | 2.04% | -162.6 | 37.94% | 61.81% |
+| Custodian outage | 1993 | 1.99% | -103.6 | 39.89% | 59.66% |
+| Treasury unlock | 1949 | 1.95% | -163.7 | 36.07% | 63.67% |
+| Credit downgrade | 2073 | 2.07% | -124.8 | 39.12% | 60.54% |
+| Rate decision | 2205 | 2.21% | -30.4 | 48.80% | 50.93% |
+| Inflation surprise | 2194 | 2.19% | -125.2 | 38.38% | 61.35% |
+| Recession fears | 2142 | 2.14% | -135.7 | 38.75% | 60.92% |
+| Rate cuts | 2184 | 2.18% | 66.3 | 62.36% | 37.32% |
+| Global risk-on | 2286 | 2.29% | 57.3 | 62.55% | 37.01% |
+| Global risk-off | 2153 | 2.15% | -112.9 | 38.55% | 61.17% |
+| Jobs beat | 2162 | 2.16% | -38.1 | 45.84% | 53.61% |
+| Dollar retreat | 2156 | 2.16% | 23.0 | 59.32% | 40.26% |
+| Bond yield spike | 2144 | 2.14% | -90.1 | 41.46% | 58.02% |
+| Policy pause | 2134 | 2.13% | -0.9 | 52.20% | 47.24% |
+| Yield surge | 1736 | 1.74% | 22.5 | 57.20% | 42.28% |
+| Stablecoin depeg | 1815 | 1.81% | -218.5 | 36.75% | 63.20% |
+| Protocol exploit | 1852 | 1.85% | -254.4 | 34.23% | 65.60% |
+| Liquidity incentives | 1807 | 1.81% | 26.9 | 57.94% | 41.62% |
+| Incentive airdrop | 1771 | 1.77% | 39.9 | 59.91% | 39.58% |
+| Lending stress | 1793 | 1.79% | -119.6 | 41.55% | 58.11% |
+| Pool migration | 1790 | 1.79% | -14.2 | 52.29% | 47.43% |
+| Collateral expansion | 1768 | 1.77% | 20.1 | 58.48% | 41.23% |
+| Oracle delay | 1772 | 1.77% | -143.2 | 40.07% | 59.48% |
+| Fee rebate | 1839 | 1.84% | 16.1 | 55.46% | 43.77% |
+| Viral influencer post | 1495 | 1.50% | 49.7 | 59.26% | 40.60% |
+| Memecoin mania | 1475 | 1.48% | -20.9 | 52.34% | 47.59% |
+| Retail FOMO | 1476 | 1.48% | 70.4 | 62.80% | 36.92% |
+| Social panic | 1514 | 1.51% | -156.3 | 39.83% | 59.91% |
+| Hype cycle | 1453 | 1.45% | 56.7 | 60.15% | 39.57% |
+| Community boycott | 1521 | 1.52% | -104.5 | 43.52% | 56.08% |
+| Viral explainer | 1440 | 1.44% | 26.0 | 57.99% | 41.46% |
+| Rumor reversal | 1485 | 1.49% | -81.8 | 45.12% | 54.48% |
+| Creator contest | 1382 | 1.38% | 22.3 | 57.67% | 41.97% |
+| Sentiment split | 1476 | 1.48% | -10.9 | 50.81% | 48.92% |
+| Flash crash | 558 | 0.56% | -580.9 | 26.52% | 73.48% |
+| Network outage | 582 | 0.58% | -433.7 | 27.66% | 72.34% |
+| Regulatory shock | 528 | 0.53% | -486.4 | 25.38% | 74.62% |
+| Unexpected recovery | 582 | 0.58% | 153.9 | 63.40% | 36.60% |
+| Extreme volatility | 566 | 0.57% | -169.2 | 45.76% | 54.24% |
+| Bridge failure | 547 | 0.55% | -405.0 | 30.71% | 68.74% |
+| Short squeeze | 592 | 0.59% | 182.6 | 64.86% | 35.14% |
+| Settlement recovery | 563 | 0.56% | 70.8 | 59.68% | 40.14% |
+| Market gap | 580 | 0.58% | -385.3 | 34.66% | 65.34% |
+| Liquidity rebound | 573 | 0.57% | 137.7 | 63.18% | 36.82% |
 
 ## Interpretation and decisions
 

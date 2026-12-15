@@ -567,13 +567,24 @@ function hash(s: string) {
   return h >>> 0;
 }
 function randomStream(key: string) {
-  let a = hash(key);
-  return () => {
-    a = (a + 0x6d2b79f5) | 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return (t ^ (t >>> 14)) >>> 0;
+  const [version, seed, day, kind] = key.split("/");
+  const domain = hash(version + "/" + day + "/" + kind);
+  let [a, b, c, d] = [0, 8, 16, 24].map(
+    (offset, i) =>
+      parseInt(seed.slice(offset, offset + 8), 16) ^
+      Math.imul(domain, [1, 0x9e3779b1, 0x85ebca6b, 0xc2b2ae35][i]),
+  );
+  // sfc32 retains four seed words. Warm each domain-separated stream.
+  const draw = () => {
+    const t = (((a + b) | 0) + d) | 0;
+    d = (d + 1) | 0;
+    a = b ^ (b >>> 9);
+    b = (c + (c << 3)) | 0;
+    c = (((c << 21) | (c >>> 11)) + t) | 0;
+    return t >>> 0;
   };
+  for (let i = 0; i < 12; i++) draw();
+  return draw;
 }
 type Draw = () => number;
 const integer = (r: Draw, lo: number, hi: number) => lo + (r() % (hi - lo + 1));
