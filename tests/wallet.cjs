@@ -59,7 +59,10 @@ async function main() {
     "00000000000000000000000000000000";
   const { build, preview } = await import("vite");
   const buildConfig = {
-    build: { outDir: ".tools/chain-web", emptyOutDir: true },
+    build: {
+      outDir: ".tools/chain-web", emptyOutDir: true,
+      rollupOptions: { input: path.resolve("tests/wallet-fixture.html") },
+    },
     logLevel: "error",
     plugins: isConnect
       ? [
@@ -177,8 +180,7 @@ async function main() {
       });
     });
     const click = (id) => page.locator('[data-id="' + id + '"]').click();
-    await page.goto(base + "?mode=classic");
-    for (let i = 0; i < 10; i++) await click("a3");
+    await page.goto(base + "/tests/wallet-fixture.html");
     await click("submit");
     if (mode === "both") {
       const picker = page.getByRole("dialog", { name: "Choose a wallet" });

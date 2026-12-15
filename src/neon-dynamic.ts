@@ -646,7 +646,7 @@ function guide() {
     ],
     [
       "KUB verification",
-      "Random Market results are local and unverified. Ranked uses the original contract-compatible decisions and scoring. Only a confirmed contract receipt can verify a ranked result. Wallet security warnings must be respected.",
+      "Random Market results are local and unverified. Ranked uses the original contract-compatible decisions and scoring. Only a confirmed contract receipt can verify a ranked result. Wallet connections and submissions remain paused while the reported security warning is unresolved.",
     ],
     [
       "Simulation only",

@@ -1,34 +1,44 @@
-# AI Arcade submission
+# AI Arcade submission · Neon City KUB Edition
 
-Deadline 17:40 Bangkok time on 15 December 2026. One entry per team. The [official guide](https://builder-hub-three.vercel.app/llms-full.txt) lists the required evidence.
+Deadline is 17:40 Bangkok time on 15 December 2026. Submit one entry per team.
 
-## Assets ready locally
+## Release evidence
 
-- [x] Game name CRYPTO SURVIVOR and tagline “Can you survive the crypto market?”
-- [x] 16:9 cover at `submission/cover-16x9.png`
-- [x] Two gameplay screenshots at `submission/01-market.png` and `submission/02-results.png`
-- [x] [AI build log](AI_BUILD_LOG.md)
-- [x] How to play, portfolio history and local score verification
-- [ ] Record a demo video under three minutes and share a link accessible to judges. Show gameplay, a confirmed Mainnet game transaction and the AI contribution.
+- [x] Frozen gameplay and visual design approved.
+- [x] 60 dynamic event profiles, four regimes and six DeFi outcomes.
+- [x] 10,000-seed balance report in [MARKET_BALANCE_REPORT.md](MARKET_BALANCE_REPORT.md).
+- [x] Seeded Friends Challenge, result cards, tutorial and Game Guide.
+- [x] Classic and KUB Ranked retain the original contract-compatible scoring.
+- [x] [Release security review](RELEASE_SECURITY_REVIEW.md). Wallet prompts and
+  submissions are paused pending resolution of the reported warning.
+- [x] [AI build log](AI_BUILD_LOG.md) and [feature summary](SUBMISSION_SUMMARY.md).
+- [ ] Confirm production deployment and smoke results.
+- [ ] Add final production screenshots from `submission/production/`.
 
-## External evidence
+## Public evidence
 
-- [x] Public playable HTTPS URL · https://crypto-survivor-kub-2026.vercel.app
-- [x] Public source repository URL · https://github.com/siribo4134/crypto-survivor-kub-2026
-- [x] Mainnet contract address and verified source · https://www.kubscan.com/address/0x4aC88757c07a4a3c84Bb2b24205a16f358Fcf18F
-- [ ] Successful game transaction hash from the hosted game
-- [ ] KUB Developer Center project link from [registration](https://developers.kubchain.com/)
-- [ ] Demo video link
-- [ ] Recheck mobile wallet pairing and KUB Scan receipt
-- [ ] Complete team details and confirm public showcase consent
-- [ ] Submit the entry and confirm the saved version before the deadline
+- [ ] Confirm [public game](https://crypto-survivor-kub-2026.vercel.app) after release.
+- [ ] Confirm [public source](https://github.com/siribo4134/crypto-survivor-kub-2026) after push.
+- [x] Existing [KUB Mainnet contract](https://www.kubscan.com/address/0x4aC88757c07a4a3c84Bb2b24205a16f358Fcf18F).
+- [x] Existing [deployment receipt](https://www.kubscan.com/tx/0xfa5c2a78c6ef7ff9c29f57420cec2fae16fdcb11d623df387d6bf3abdea76335).
+- [ ] Hosted-game score transaction hash. Blocked by the unresolved wallet
+  security warning. Do not request a transaction or bypass the warning.
+- [ ] KUB Developer Center project link from [registration](https://developers.kubchain.com/).
+- [ ] Demo video under three minutes and accessible link. Show guest gameplay,
+  seeded challenge and historical contract evidence, with the verification pause disclosed.
+- [ ] Complete team details and public showcase consent.
+- [ ] Submit the entry and confirm its saved version before the deadline.
 
-## Submission text
+## Submission copy
 
-Genre · Strategy / arcade
+**CRYPTO SURVIVOR: NEON CITY — KUB EDITION**
 
-About · Read the market wire and manage a simulated $1,000 portfolio across ten crypto market rounds. Buy, hold, sell or farm stable cash as rallies and crashes unfold. Verify the final decision sequence on KUB Mainnet to record a personal best and earn scenario achievements.
+Survive the Market. Master the Chaos. Beat Your Friends.
 
-On-chain · The V1 contract replays ten decisions with integer arithmetic, stores personal bests and achievement stamps, and maintains a top-five leaderboard. Each verified run uses one zero-value transaction. Public scenarios are deterministic and can be optimized in advance.
+Manage a simulated KUB/USDT portfolio across ten days of probabilistic market
+news. Explore Neon City, trade simulated holdings, manage DeFi risk and challenge
+friends with the same seed. Procedural scores and challenge targets are local
+and unverified. The existing KUB verifier supports the three legacy scenarios.
+New wallet requests remain paused while the reported warning is unresolved.
 
-Built with AI · Codex helped implement the market simulation, original canvas artwork, responsive terminal, Solidity verifier, wallet integration and automated tests. See the AI build log for evidence.
+Built with AI. Built on KUB. Future Durian Entropy integration is not implemented.

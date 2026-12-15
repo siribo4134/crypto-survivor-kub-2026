@@ -73,9 +73,12 @@ async function main() {
       assert.equal(await page.locator("dialog li").count(), 11);
       await click("close");
       await ctx.setOffline(false);
+      await click("wallet");
+      await page.getByRole("heading", { name: "Wallet security notice" }).waitFor();
+      await click("close");
       await click("submit");
       await page
-        .getByText("Mainnet scoring is awaiting contract deployment.", {
+        .getByText("Wallet connections and score submissions are paused", {
           exact: false,
         })
         .first()

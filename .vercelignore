@@ -1,11 +1,16 @@
+# Local credentials and generated files must never be uploaded.
 .env*
+.git
+.vercel
 .tools
+.browser
 .pnpm-store
 node_modules
+dist
 artifacts
 cache
-dist
-.git
 submission
 tests
 test
+*.pptx
+*.log

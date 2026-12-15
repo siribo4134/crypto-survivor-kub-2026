@@ -1,4 +1,43 @@
-# CRYPTO SURVIVOR
+# CRYPTO SURVIVOR · NEON CITY KUB EDITION
+
+**Survive the Market. Master the Chaos. Beat Your Friends.**
+
+Play [Neon City](https://crypto-survivor-kub-2026.vercel.app) with 1,000
+simulated USDT. Random Market uses 60 event profiles, four regimes and
+probabilistic KUB and DeFi outcomes. Explore the city, make ten decisions,
+review daily results and share a seeded Friends Challenge. Classic Mode and
+KUB Ranked retain the original three contract-compatible scenarios.
+
+Procedural results and challenge targets are local and unverified. Simulated
+balances are unrelated to wallet balances or live prices. Wallet connections
+and score submissions are paused while the reported malicious-site warning
+remains unresolved. Respect wallet warnings and do not approve transactions.
+The existing contract and wallet adapter are preserved for review.
+
+## Current release
+
+Use Node 24 and pnpm 11.25.0. From the project directory:
+
+```sh
+pnpm install --frozen-lockfile
+pnpm dev
+pnpm build
+pnpm run test:market
+pnpm run test:kub
+pnpm run test:neon
+pnpm run test:ui
+pnpm test
+pnpm run test:wallets
+```
+
+Browser tests use Chrome or Edge on Windows. Set `CHROME_PATH` to a compatible
+Chromium executable elsewhere. Wallet tests use an isolated local fixture and
+an in-memory chain. No public wallet connection is required.
+
+See [KUB Edition implementation](KUB_EDITION_IMPLEMENTATION.md),
+[balance report](MARKET_BALANCE_REPORT.md), [release security review](RELEASE_SECURITY_REVIEW.md),
+[submission checklist](SUBMISSION_CHECKLIST.md) and [AI build log](AI_BUILD_LOG.md).
+The sections below record the original V1 implementation and deployment history.
 
 Portions © 2025 Reown, Inc. All Rights Reserved. WalletConnect and Reown license agreements and dependency notices are included in [third-party notices](public/third-party-licenses.txt). See [the license audit](LICENSE_AUDIT.md).
 

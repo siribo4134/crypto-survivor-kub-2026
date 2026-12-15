@@ -14,6 +14,9 @@ import type { Proof } from "./wallet.ts";
 const app = document.querySelector<HTMLElement>("#app")!,
   modal = document.querySelector<HTMLDialogElement>("#modal")!;
 const ranked = new URLSearchParams(location.search).get("mode") === "ranked";
+// The reported malicious-site warning remains unresolved. Keep the existing
+// wallet implementation intact while preventing new connection/tx requests.
+const walletSecurityPaused = true;
 const storagePrefix = ranked ? "cs-ranked." : "cs1.";
 const read = (key: string) => {
   try {
@@ -127,13 +130,13 @@ function render(animate = false) {
     profit = value - 100000;
   const previous = n ? tape[orders[scenario][n - 1]] : null,
     news = tape[orders[scenario][Math.min(n, 9)]];
-  app.innerHTML = `<header><div class="bar wrap"><div class="brand"><i class="brandmark">ϟ</i> SURVIVOR<span>/</span>${ranked ? "KUB RANKED" : "CLASSIC"}</div><nav><a class="classic-return" href="./">Neon City</a><a class="classic-return" href="${ranked ? "?mode=classic" : "?mode=ranked"}">${ranked ? "Classic Mode" : "KUB Ranked"}</a>${btn("rules", "How to play")}${btn("sound", muted ? "Sound off" : "Sound on", "sound")}${btn("wallet", connected ? short(connected) : "Connect wallet", "wallet")}</nav></div></header>
- <div class="wrap"><section class="hero"><div><span class="eyebrow"><b class="dot"></b> ${ranked ? "KUB RANKED / LEGACY RULES" : "CLASSIC / LEGACY RULES"}</span><h1>CRYPTO <em>SURVIVOR</em></h1><p>Survive the Market. Master the Chaos. Beat Your Friends.</p></div><canvas id="city" aria-label="Original pixel art of a moonlit trading district"></canvas></section>
+  app.innerHTML = `<header><div class="bar wrap"><div class="brand"><i class="brandmark">ϟ</i> SURVIVOR<span>/</span>${ranked ? "KUB RANKED" : "CLASSIC"}</div><nav><a class="classic-return" href="./">Neon City</a><a class="classic-return" href="${ranked ? "?mode=classic" : "?mode=ranked"}">${ranked ? "Classic Mode" : "KUB Ranked"}</a>${btn("rules", "How to play")}${btn("sound", muted ? "Sound off" : "Sound on", "sound")}${btn("wallet", "Wallet security status", "wallet")}</nav></div></header>
+ <div class="wrap"><p class="sub" role="note">Wallet connections and score submissions are paused pending resolution of a reported security warning. Guest play is available.</p><section class="hero"><div><span class="eyebrow"><b class="dot"></b> ${ranked ? "KUB RANKED / LEGACY RULES" : "CLASSIC / LEGACY RULES"}</span><h1>CRYPTO <em>SURVIVOR</em></h1><p>Survive the Market. Master the Chaos. Beat Your Friends.</p></div><canvas id="city" aria-label="Original pixel art of a moonlit trading district"></canvas></section>
  <div class="session"><strong><b class="dot"></b> ${done ? "SESSION CLOSED" : "PRACTICE SESSION"}</strong><span>V1 / ${scenarios[scenario]}</span><div class="roundtrack" aria-hidden="true">${Array.from({ length: 10 }, (_, i) => '<i class="' + (i < n ? "lit" : i === n ? "now" : "") + '"></i>').join("")}</div><strong>ROUND ${String(Math.min(n + 1, 10)).padStart(2, "0")} / 10</strong></div>
  <div class="grid"><div class="left"><section class="panel market"><div class="panelhead"><span class="eyebrow">MARKET TERMINAL</span><span class="chip">SIMULATED</span></div><div class="pair"><i class="coin">Λ</i><div><h2>KUB <small>/ USDT</small></h2><span class="sub">Arcade Index</span></div><div class="price"><b>${money(p.price)}</b><small class="${previous && previous[4] < 0 ? "down" : "up"}">${previous ? (previous[4] > 0 ? "+" : "") + previous[4] / 100 + "% last round" : "Opening price"}</small></div></div><canvas id="price" aria-label="KUB candlestick price history"></canvas><div class="axis"><span>MARKET OPEN</span><span>ROUND ${String(n).padStart(2, "0")}</span></div></section>
  <section class="panel news"><div class="panelhead"><span class="eyebrow">⌁ &nbsp; MARKET WIRE</span><span class="sent">${done ? "CLOSING BELL" : news[3].toUpperCase()}</span></div><h2>${done ? "The market has closed" : news[1]}</h2><p>${done ? "Review your run or take on the next market scenario." : news[2].replace(/\bARC\b/g, "KUB")}</p></section></div>
  <div class="right"><section class="panel portfolio"><div class="panelhead"><span class="eyebrow">YOUR PORTFOLIO</span><span class="chip">LOCAL</span></div><strong class="balance">${money(value)}</strong><span class="${profit < 0 ? "down" : "up"} mono">${profit >= 0 ? "+" : "−"}${money(Math.abs(profit))} · ${(profit / 1000).toFixed(2)}% return</span><canvas id="curve" aria-label="Local portfolio value by round"></canvas><div class="stat"><span><i></i>Available USDT</span><b>${money(p.cash)}</b></div><div class="stat"><span><i></i>KUB exposure</span><b>${money(p.risk)}</b></div></section>
- <section class="panel controls"><div class="panelhead"><span class="eyebrow">${done ? "RUN RESULTS" : "DECISION DESK"}</span><span class="sub">${done ? "Local practice" : "Pick one"}</span></div>${done ? `<h2>${tier(value)}</h2><p>Final score <b>${money(value)}</b></p><p>Practice best <b>${money(Math.max(value, Number(read("best")) || 0))}</b></p>${btn("replay", "Play again →", "primary")}${btn("submit", proof ? "View confirmed score" : busy ? "Checking settlement…" : "Verify score on KUB", "wide")}` : `<div class="actions">${actions.map((name, i) => btn("a" + i, '<span class="symbol">' + symbols[i] + "</span><b>" + name + "</b><small>" + labels[i] + "</small>", "action a" + i)).join("")}</div>`}</section></div></div>
+ <section class="panel controls"><div class="panelhead"><span class="eyebrow">${done ? "RUN RESULTS" : "DECISION DESK"}</span><span class="sub">${done ? "Local practice" : "Pick one"}</span></div>${done ? `<h2>${tier(value)}</h2><p>Final score <b>${money(value)}</b></p><p>Practice best <b>${money(Math.max(value, Number(read("best")) || 0))}</b></p>${btn("replay", "Play again →", "primary")}${btn("submit", "Verification paused", "wide")}` : `<div class="actions">${actions.map((name, i) => btn("a" + i, '<span class="symbol">' + symbols[i] + "</span><b>" + name + "</b><small>" + labels[i] + "</small>", "action a" + i)).join("")}</div>`}</section></div></div>
  <div class="lower"><div><b class="eyebrow">TRADE LOG</b><span>${previous ? actions[decisions[n - 1]] + " · " + previous[0] + " · KUB " + (previous[4] > 0 ? "+" : "") + previous[4] / 100 + "%" : "Opening balance credited · " + money(100000)}</span></div>${btn("history", "Run history ↗")}</div>
  <footer><span>CRYPTO SURVIVOR &nbsp; / &nbsp; V1.0</span><a href="/third-party-licenses.txt" target="_blank" rel="noopener">Third-party notices</a>${btn("board", "KUB leaderboard ↗")}</footer><p id="status" role="status"></p></div>`;
   app.querySelector<HTMLElement>("#status")!.textContent = status;
@@ -179,6 +182,13 @@ function showProof() {
 async function handle(id: string) {
   if (id === "close") {
     modal.close();
+    return;
+  }
+  if (walletSecurityPaused && ["wallet", "submit", "confirm"].includes(id)) {
+    dialog(
+      "Wallet security notice",
+      "<p>Wallet connections and score submissions are paused while the reported malicious-site warning remains unresolved.</p><p>Practice remains available. Respect any wallet security warning and do not approve a transaction.</p>",
+    );
     return;
   }
   if (id === "rules") {
@@ -334,7 +344,7 @@ document.addEventListener("click", (e) => {
 });
 window.addEventListener("cs-wallet-reset", () => {
   connected = "";
-  status = "Wallet account or network changed. Reconnect to verify a score.";
+  status = "Wallet account or network changed. Wallet actions remain paused.";
   render();
 });
 window.addEventListener("resize", () => chart());
