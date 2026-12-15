@@ -46,7 +46,12 @@ async function main() {
     signer,
   ).deploy();
   await wallet.waitForDeployment();
-  const account = await wallet.getAddress(),
+  const mode = process.env.TEST_WALLET_RDNS || "com.kubwallet";
+  const isMetaMask = mode === "io.metamask" || mode === "both";
+  const isConnect = mode.startsWith("walletconnect");
+  const account = isMetaMask
+      ? await signer.getAddress()
+      : await wallet.getAddress(),
     address = await game.getAddress();
   process.env.VITE_GAME_CONTRACT = address;
   // Non-secret dummy build ID exercises bundling of the WalletConnect adapter. No relay is contacted.
@@ -56,6 +61,26 @@ async function main() {
   const buildConfig = {
     build: { outDir: ".tools/chain-web", emptyOutDir: true },
     logLevel: "error",
+    plugins: isConnect
+      ? [
+          {
+            name: "local-walletconnect-fixture",
+            enforce: "pre",
+            resolveId(id) {
+              if (id === "@walletconnect/ethereum-provider")
+                return "\0walletconnect-fixture";
+            },
+            load(id) {
+              if (id !== "\0walletconnect-fixture") return;
+              return `export const EthereumProvider = { async init(options) {
+          window.wcOptions = options;
+          return { session: null, async connect() { this.session = { expiry: 9999999999 }; },
+            request(args) { return window.localWallet(args); }, async disconnect() {} };
+        } };`;
+            },
+          },
+        ]
+      : [],
   };
   await build(buildConfig);
   const server = await preview({
@@ -88,22 +113,40 @@ async function main() {
       assert.ok(BigInt(tx.gasPrice) > 0n);
       if (++attempts === 1) throw Error("User declined in test wallet");
       sent++;
+      if (isMetaMask)
+        return (
+          await signer.sendTransaction({
+            to: tx.to,
+            data: tx.data,
+            value: 0,
+            gasPrice: tx.gasPrice,
+            type: 0,
+          })
+        ).hash;
       return (
         await wallet.forward(tx.to, tx.data, { gasPrice: tx.gasPrice, type: 0 })
       ).hash;
     });
-    await page.addInitScript((rdns) =>
-      window.addEventListener("eip6963:requestProvider", () =>
-        (rdns === "both" ? ["com.kubwallet", "io.metamask"] : [rdns]).forEach((rdns) => window.dispatchEvent(
-          new CustomEvent("eip6963:announceProvider", {
-            detail: {
-              info: { rdns },
-              provider: { request: (args) => window.localWallet(args) },
-            },
-          }),
-        )),
-      ),
-      process.env.TEST_WALLET_RDNS || "com.kubwallet");
+    if (mode !== "walletconnect")
+      await page.addInitScript(
+        (rdns) =>
+          window.addEventListener("eip6963:requestProvider", () =>
+            (rdns === "both"
+              ? ["com.kubwallet", "io.metamask"]
+              : [rdns]
+            ).forEach((rdns) =>
+              window.dispatchEvent(
+                new CustomEvent("eip6963:announceProvider", {
+                  detail: {
+                    info: { rdns },
+                    provider: { request: (args) => window.localWallet(args) },
+                  },
+                }),
+              ),
+            ),
+          ),
+        isConnect ? "io.metamask" : mode,
+      );
     await ctx.route("**/*", async (route) => {
       const req = route.request();
       if (req.url().startsWith(base)) return route.continue();
@@ -137,8 +180,44 @@ async function main() {
     await page.goto(base);
     for (let i = 0; i < 10; i++) await click("a3");
     await click("submit");
-    if (process.env.TEST_WALLET_RDNS === "both")
-      await page.getByRole("button", { name: "MetaMask" }).click();
+    if (mode === "both") {
+      const picker = page.getByRole("dialog", { name: "Choose a wallet" });
+      await picker.waitFor();
+      assert.match(
+        await picker.getByRole("button").first().innerText(),
+        /^KUB Wallet/,
+      );
+    }
+    if (mode === "walletconnect-metamask")
+      await page
+        .getByRole("button", {
+          name: "WalletConnect (KUB Wallet mobile)",
+          exact: true,
+        })
+        .click();
+    else if (mode !== "walletconnect")
+      await page
+        .getByRole("button", {
+          name: isMetaMask ? "MetaMask (extension)" : "KUB Wallet (extension)",
+          exact: true,
+        })
+        .click();
+    if (isConnect) {
+      try {
+        await page.getByRole("heading", { name: "Verify this run" }).waitFor();
+      } catch (e) {
+        console.error(
+          "WalletConnect dialog:",
+          await page.locator("dialog").allTextContents(),
+        );
+        throw e;
+      }
+      const options = await page.evaluate(() => window.wcOptions);
+      assert.deepEqual(options.chains, [96]);
+      assert.deepEqual(options.methods, ["eth_sendTransaction"]);
+      assert.equal(options.metadata.url, base);
+      assert.equal(options.showQrModal, true);
+    }
     await click("confirm");
     await page.locator("#errmsg").waitFor();
     await click("close");
@@ -159,7 +238,8 @@ async function main() {
       .waitFor();
     assert.match(await page.locator("dialog").innerText(), /1,104.59/);
     console.log(
-      "In-memory smart-account settlement, rejection, legacy fee fields, receipt, refresh recovery and leaderboard passed.",
+      mode +
+        " fixture: settlement, rejection, legacy fees, receipt, refresh recovery and leaderboard passed.",
     );
   } finally {
     await browser?.close();

@@ -83,13 +83,22 @@ async function discover() {
   window.removeEventListener("eip6963:announceProvider", on);
   const kub = list.find((x) => x.info.rdns === "com.kubwallet")?.provider;
   const metamask = list.find((x) => x.info.rdns === "io.metamask")?.provider;
-  if (kub && metamask && kub !== metamask) {
-    return new Promise<Eip>((resolve, reject) => {
+  const hasConnect = Boolean(import.meta.env.VITE_WALLETCONNECT_PROJECT_ID);
+  const choices: [string, Eip | undefined][] = [];
+  if (kub) choices.push(["KUB Wallet (extension)", kub]);
+  if (hasConnect)
+    choices.push(["WalletConnect (KUB Wallet mobile)", undefined]);
+  if (metamask && metamask !== kub)
+    choices.push(["MetaMask (extension)", metamask]);
+  if (choices.length > 1) {
+    return new Promise<Eip | undefined>((resolve, reject) => {
       const picker = document.createElement("dialog");
+      picker.className = "wallet-picker";
+      picker.setAttribute("aria-label", "Choose a wallet");
       const title = document.createElement("h2");
       title.textContent = "Choose a wallet";
       picker.append(title);
-      for (const [label, provider] of [["KUB Wallet", kub], ["MetaMask", metamask]] as const) {
+      for (const [label, provider] of choices) {
         const button = document.createElement("button");
         button.type = "button";
         button.textContent = label;
@@ -108,7 +117,7 @@ async function discover() {
       picker.showModal();
     });
   }
-  return kub ?? metamask ?? (!import.meta.env.VITE_WALLETCONNECT_PROJECT_ID ? list[0]?.provider : undefined);
+  return kub ?? metamask ?? (!hasConnect ? list[0]?.provider : undefined);
 }
 function clear() {
   for (const event of ["accountsChanged", "chainChanged", "disconnect"])
@@ -245,7 +254,7 @@ async function prepare(s: number, d: number[]) {
       p.send("eth_gasPrice", []),
     ]);
     const limit = import.meta.env.VITE_MAX_SCORE_GAS_KUB;
-    if (limit && (gas * 120n / 100n) * BigInt(price) > parseEther(limit))
+    if (limit && ((gas * 120n) / 100n) * BigInt(price) > parseEther(limit))
       throw Error("The estimated score fee exceeds the remaining gas budget.");
     return { gas: (gas * 120n) / 100n, price: BigInt(price), data, player };
   });

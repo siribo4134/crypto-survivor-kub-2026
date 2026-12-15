@@ -455,6 +455,12 @@ dialog {
 dialog::backdrop {
   background: #030704bd;
 }
+.wallet-picker button {
+  display: block;
+  width: 100%;
+  margin-top: 10px;
+  text-align: left;
+}
 dialog li {
   padding: 5px 0;
   color: #c2cec5;
