@@ -87,7 +87,7 @@ async function main() {
         await page.getByRole("heading", { name: "Verify this run" }).waitFor();
         assert.equal(await page.evaluate(() => window.__walletCalls.filter(x => x.method === "eth_sendTransaction").length), 0);
         await page.getByRole("button", { name: "Continue to wallet" }).click();
-        await page.locator("#errmsg").filter({ hasText: "Wallet request declined. Your practice run is saved." }).waitFor();
+        await page.locator("#wallet-error").filter({ hasText: "Fixture declined" }).waitFor();
         const txs = await page.evaluate(() => window.__walletCalls.filter(x => x.method === "eth_sendTransaction"));
         assert.equal(txs.length, 1);
         const tx = txs[0].params[0];
